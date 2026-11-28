@@ -1,4 +1,6 @@
+
 package org.firstinspires.ftc.teamcode.tea;
+
 
 import static org.firstinspires.ftc.teamcode.tea.Globals.F;
 import static org.firstinspires.ftc.teamcode.tea.Globals.P;
@@ -40,7 +42,7 @@ public class RobotHardware {
      *
      * @param hardwareMap - where your "HardwareMap" variable will be assigned
      * @param telemetry - your telemetry goes here if you have any being called in a function for now status initialized is fine
-     */
+    */
     public void initHardware(HardwareMap hardwareMap, Telemetry telemetry) {
         lf = hardwareMap.get(DcMotorEx.class, "lf");
         lr = hardwareMap.get(DcMotorEx.class, "lr");
@@ -70,8 +72,9 @@ public class RobotHardware {
         shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(P, 0, 0, F)); // P and F are static imports from the file "Global"
 
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
-        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD);
-        pinpoint.setOffsets(-6.518500620924582, -8.005260557640257, DistanceUnit.INCH);
+        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
+        pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.REVERSED);
+        pinpoint.setOffsets(3.4151146355576403, -0.40707573177307615, DistanceUnit.INCH);
         pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 93, 0, AngleUnit.DEGREES, 90));
 
         telemetry.addData("Status", "Initialized");

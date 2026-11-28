@@ -1,17 +1,10 @@
 package org.firstinspires.ftc.teamcode.tele26;
 
 import com.bylazar.configurables.annotations.Configurable;
-import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.tea.RobotHardware;
 
 // Drive motors
@@ -21,21 +14,14 @@ import org.firstinspires.ftc.teamcode.tea.RobotHardware;
 @TeleOp(name = "Full Bot 1", group = "TeleOp")
 public class fullbot1 extends OpMode {
 
-    DcMotorEx lf, lr, rf, rr, intake;
+    DcMotorEx lf, lr, rf, rr, intake1, intake2;
     DcMotorEx turret;
     DcMotorEx shooter;
-    DcMotorEx intake1, intake2;
+
 
 
     // Shooter
     public static double curTargetVelocity = -1500;
-
-
-    public static double P = 120.0400;
-    public static double F = 14.9600;
-
-    // Odometry
-    GoBildaPinpointDriver pinpoint;
 
     // Power multiplier for drive
     double powerMult = 0.9;

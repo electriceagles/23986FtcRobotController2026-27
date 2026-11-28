@@ -8,7 +8,7 @@ import com.bylazar.configurables.annotations.Configurable;
  * Also makes tuning easier since if you change a variable here it'll change for all other files.
  *
  * Hope this makes your progress smoother and simpler.
- */
+*/
 @Configurable
 public class Globals {
 
@@ -25,4 +25,3 @@ public class Globals {
 
     // Feel free to add more variables here for anything else, I just added these as a starter
 }
-

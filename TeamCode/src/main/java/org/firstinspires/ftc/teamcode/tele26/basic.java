@@ -3,7 +3,8 @@ package org.firstinspires.ftc.teamcode.tele26;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
+
+import org.firstinspires.ftc.teamcode.tea.RobotHardware;
 
 @TeleOp(name = "basic drive", group = "TeleOp")
 public class basic extends OpMode {
@@ -16,15 +17,12 @@ public class basic extends OpMode {
 
     @Override
     public void init() {
-        lf = hardwareMap.get(DcMotorEx.class, "lf");
-        lr = hardwareMap.get(DcMotorEx.class, "lr");
-        rf = hardwareMap.get(DcMotorEx.class, "rf");
-        rr = hardwareMap.get(DcMotorEx.class, "rr");
-
-        lf.setDirection(DcMotorSimple.Direction.FORWARD);
-        lr.setDirection(DcMotorSimple.Direction.FORWARD);
-        rf.setDirection(DcMotorSimple.Direction.REVERSE);
-        rr.setDirection(DcMotorSimple.Direction.REVERSE);
+        RobotHardware robotHardware = new RobotHardware();
+        robotHardware.initHardware(hardwareMap, telemetry);
+        lf = robotHardware.lf;
+        lr = robotHardware.lr;
+        rf = robotHardware.rf;
+        rr = robotHardware.rr;
     }
 
     @Override
