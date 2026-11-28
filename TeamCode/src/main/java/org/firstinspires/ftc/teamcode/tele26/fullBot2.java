@@ -17,14 +17,9 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 @TeleOp(name = "Full Bot Odo Tur", group = "TeleOp")
 public class fullBot2 extends OpMode {
 
-    DcMotorEx lf, lr, rf, rr;
-    DcMotorEx turret;
-    DcMotorEx shooter;
-    DcMotorEx intake1, intake2;
+    RobotHardware robotHardware = new RobotHardware();
 
     public static double curTargetVelocity = -1500;
-
-    GoBildaPinpointDriver pinpoint;
 
     double powerMult = 0.9;
 
@@ -58,16 +53,7 @@ public class fullBot2 extends OpMode {
 
     @Override
     public void init() {
-        RobotHardware robotHardware = new RobotHardware();
         robotHardware.initHardware(hardwareMap, telemetry);
-        lf = robotHardware.lf;
-        lr = robotHardware.lr;
-        rf = robotHardware.rf;
-        rr = robotHardware.rr;
-        intake1 = robotHardware.intake1;
-        intake2 = robotHardware.intake2;
-        shooter = robotHardware.shooter;
-        turret = robotHardware.turret;
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();
@@ -81,31 +67,31 @@ public class fullBot2 extends OpMode {
     @Override
     public void loop() {
         // must be called every loop or the pose never updates
-        pinpoint.update();
+        robotHardware.pinpoint.update();
 
         double x = gamepad1.left_stick_x;
         double y = -gamepad1.left_stick_y;
         double rx = -gamepad1.right_stick_x;
-        lf.setPower((y + x - rx * 0.8) * powerMult);
-        rf.setPower((y - x + rx * 0.8) * powerMult);
-        lr.setPower((y - x - rx * 0.8) * powerMult);
-        rr.setPower((y + x - rx * 0.8) * powerMult);
+        robotHardware.lf.setPower((y + x - rx * 0.8) * powerMult);
+        robotHardware.rf.setPower((y - x + rx * 0.8) * powerMult);
+        robotHardware.lr.setPower((y - x - rx * 0.8) * powerMult);
+        robotHardware.rr.setPower((y + x - rx * 0.8) * powerMult);
 
         if (gamepad1.left_bumper) {
-            intake1.setPower(1);
-            intake2.setPower(1);
+            robotHardware.intake1.setPower(1);
+            robotHardware.intake2.setPower(1);
         } else if (gamepad1.left_trigger > 0.1) {
-            intake1.setPower(-1);
-            intake2.setPower(-1);
+            robotHardware.intake1.setPower(-1);
+            robotHardware.intake2.setPower(-1);
         } else {
-            intake1.setPower(0);
-            intake2.setPower(0);
+            robotHardware.intake1.setPower(0);
+            robotHardware.intake2.setPower(0);
         }
 
         if (gamepad1.right_trigger > 0.1) {
-            shooter.setVelocity(curTargetVelocity);
+            robotHardware.shooter.setVelocity(curTargetVelocity);
         } else {
-            shooter.setVelocity(0);
+            robotHardware.shooter.setVelocity(0);
         }
 
         boolean triangle = gamepad1.triangle;
@@ -115,7 +101,7 @@ public class fullBot2 extends OpMode {
         }
         lastTriangle = triangle;
 
-        Pose2D pose = pinpoint.getPosition();
+        Pose2D pose = robotHardware.pinpoint.getPosition();
         double robotX = pose.getX(DistanceUnit.INCH);
         double robotY = pose.getY(DistanceUnit.INCH);
         double heading = pose.getHeading(AngleUnit.RADIANS);
@@ -127,7 +113,7 @@ public class fullBot2 extends OpMode {
         double desired = applyLimits(wrap(fieldAngle - heading));
 
         double ticksPerRad = (motorPPR * gearRatio) / (2.0 * Math.PI);
-        double current = Math.toRadians(turStartDeg) + turret.getCurrentPosition() / ticksPerRad;
+        double current = Math.toRadians(turStartDeg) + robotHardware.turret.getCurrentPosition() / ticksPerRad;
 
         double error = desired - current;
 
@@ -143,7 +129,7 @@ public class fullBot2 extends OpMode {
         if (atMax || atMin) {
             power = 0;
         }
-        turret.setPower(power);
+        robotHardware.turret.setPower(power);
 
         telemetry.addData("Aiming", aiming);
         telemetry.addData("Robot x,y,hdg", "%.1f, %.1f, %.1f", robotX, robotY, Math.toDegrees(heading));

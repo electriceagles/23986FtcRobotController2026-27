@@ -20,10 +20,8 @@ import org.firstinspires.ftc.teamcode.tea.RobotHardware;
 @TeleOp(name = "Full Bot LimeLight", group = "TeleOp")
 public class fullBotLL extends OpMode {
 
-    DcMotorEx lf, lr, rf, rr;
-    DcMotorEx turret;
-    DcMotorEx shooter;
-    DcMotorEx intake1, intake2;
+    RobotHardware robotHardware = new RobotHardware();
+
     Limelight3A limelight;
 
     public double tx = 0;
@@ -61,15 +59,6 @@ public class fullBotLL extends OpMode {
 
         RobotHardware robotHardware = new RobotHardware();
         robotHardware.initHardware(hardwareMap, telemetry);
-        lf = robotHardware.lf;
-        lr = robotHardware.lr;
-        rf = robotHardware.rf;
-        rr = robotHardware.rr;
-        intake1 = robotHardware.intake1;
-        intake2 = robotHardware.intake2;
-        shooter = robotHardware.shooter;
-        turret = robotHardware.turret;
-        pinpoint = robotHardware.pinpoint;
 
         telemetry.addLine("Starting Pose: x, y, theta");
 
@@ -91,30 +80,30 @@ public class fullBotLL extends OpMode {
         double x = gamepad1.left_stick_x;
         double y = -gamepad1.left_stick_y;
         double rx = -gamepad1.right_stick_x;
-        lf.setPower((y + x - rx * 0.8) * powerMult);
-        rf.setPower((y - x + rx * 0.8) * powerMult);
-        lr.setPower((y - x - rx * 0.8) * powerMult);
-        rr.setPower((y + x - rx * 0.8) * powerMult);
+        robotHardware.lf.setPower((y + x - rx * 0.8) * powerMult);
+        robotHardware.rf.setPower((y - x + rx * 0.8) * powerMult);
+        robotHardware.lr.setPower((y - x - rx * 0.8) * powerMult);
+        robotHardware.rr.setPower((y + x - rx * 0.8) * powerMult);
 
         if (gamepad1.left_bumper) {
-            intake1.setPower(1);
-            intake2.setPower(1);
+            robotHardware.intake1.setPower(1);
+            robotHardware.intake2.setPower(1);
         } else if (gamepad1.left_trigger > 0.1) {
-            intake1.setPower(-1);
-            intake2.setPower(-1);
+            robotHardware.intake1.setPower(-1);
+            robotHardware.intake2.setPower(-1);
         }
         else {
-            intake1.setPower(0);
-            intake2.setPower(0);
+            robotHardware.intake1.setPower(0);
+            robotHardware.intake2.setPower(0);
         }
 
         if (gamepad1.right_trigger > 0.1) {
-            shooter.setVelocity(curTargetVelocity);
+            robotHardware.shooter.setVelocity(curTargetVelocity);
         } else {
-            shooter.setVelocity(0);
+            robotHardware.shooter.setVelocity(0);
         }
 
-        double curVelocity1 = shooter.getVelocity();
+        double curVelocity1 = robotHardware.shooter.getVelocity();
         double error1 = curVelocity1 - curTargetVelocity;
 
 
@@ -130,17 +119,17 @@ public class fullBotLL extends OpMode {
 
                 // clamp motor power
                 motorPower = Math.max(-0.7, Math.min(0.7, motorPower));
-                turret.setPower(motorPower);
+                robotHardware.turret.setPower(motorPower);
 
                 lastError = tx;
                 timer.reset();
             } else {
-                turret.setPower(0);
+                robotHardware.turret.setPower(0);
                 lastError = 0;
                 timer.reset();
             }
         } else {
-            turret.setPower(0);
+            robotHardware.turret.setPower(0);
             lastError = 0;
             timer.reset();
         }
