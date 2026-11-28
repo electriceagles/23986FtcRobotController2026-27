@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.teamcode.tea.RobotHardware;
 
 // Drive motors
 
@@ -41,40 +42,16 @@ public class fullbot1 extends OpMode {
 
     @Override
     public void init() {
-
-
-        lf = hardwareMap.get(DcMotorEx.class, "lf");
-        lr = hardwareMap.get(DcMotorEx.class, "lr");
-        rf = hardwareMap.get(DcMotorEx.class, "rf");
-        rr = hardwareMap.get(DcMotorEx.class, "rr");
-
-        lf.setDirection(DcMotorSimple.Direction.FORWARD);
-        lr.setDirection(DcMotorSimple.Direction.FORWARD);
-        rf.setDirection(DcMotorSimple.Direction.REVERSE);
-        rr.setDirection(DcMotorSimple.Direction.REVERSE);
-
-
-        intake1 = hardwareMap.get(DcMotorEx.class, "intake1");
-        intake2 = hardwareMap.get(DcMotorEx.class, "intake2"); //if go right up
-
-        // Turret
-        turret = hardwareMap.get(DcMotorEx.class, "turret");
-        turret.setDirection(DcMotorEx.Direction.REVERSE);
-
-        intake1.setDirection(DcMotorSimple.Direction.FORWARD); //goes right in
-        intake2.setDirection(DcMotorSimple.Direction.FORWARD); // goes right up
-
-
-        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
-        shooter.setDirection(DcMotorSimple.Direction.FORWARD);
-
-        shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        PIDFCoefficients pidf = new PIDFCoefficients(P, 0, 0, F);
-        shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidf);
-        pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
-        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        pinpoint.setOffsets(-6.859031737320067, -2.7204624686654157, DistanceUnit.INCH);
-        pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 56, 8, AngleUnit.DEGREES, 90));
+        RobotHardware robotHardware = new RobotHardware();
+        robotHardware.initHardware(hardwareMap, telemetry);
+        lf = robotHardware.lf;
+        lr = robotHardware.lr;
+        rf = robotHardware.rf;
+        rr = robotHardware.rr;
+        intake1 = robotHardware.intake1;
+        intake2 = robotHardware.intake2;
+        shooter = robotHardware.shooter;
+        turret = robotHardware.turret;
 
         telemetry.addLine("Starting Pose: x, y, theta");
 
@@ -88,8 +65,8 @@ public class fullbot1 extends OpMode {
     public void loop() {
 
 
-        double x = -gamepad1.left_stick_x;
-        double y = gamepad1.left_stick_y;
+        double x = gamepad1.left_stick_x;
+        double y = -gamepad1.left_stick_y;
         double rx = gamepad1.right_stick_x;
         lf.setPower((y + x - rx * 0.8) * powerMult);
         rf.setPower((y - x + rx * 0.8) * powerMult);

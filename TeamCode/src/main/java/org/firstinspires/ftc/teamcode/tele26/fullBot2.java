@@ -68,7 +68,7 @@ public class fullBot2 extends OpMode {
         rr = hardwareMap.get(DcMotorEx.class, "rr");
 
         lf.setDirection(DcMotorSimple.Direction.REVERSE);
-        lr.setDirection(DcMotorSimple.Direction.REVERSE);
+        lr.setDirection(DcMotorSimple.Direction.FORWARD);
         rf.setDirection(DcMotorSimple.Direction.REVERSE);
         rr.setDirection(DcMotorSimple.Direction.FORWARD);
 

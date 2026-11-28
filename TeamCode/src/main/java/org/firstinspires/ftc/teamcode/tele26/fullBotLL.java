@@ -6,15 +6,12 @@ import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+
+import org.firstinspires.ftc.teamcode.tea.RobotHardware;
 
 // Drive motors
 
@@ -62,38 +59,17 @@ public class fullBotLL extends OpMode {
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         limelight.pipelineSwitch(2);
 
-        lf = hardwareMap.get(DcMotorEx.class, "lf");
-        lr = hardwareMap.get(DcMotorEx.class, "lr");
-        rf = hardwareMap.get(DcMotorEx.class, "rf");
-        rr = hardwareMap.get(DcMotorEx.class, "rr");
-
-        lf.setDirection(DcMotorSimple.Direction.REVERSE);
-        lr.setDirection(DcMotorSimple.Direction.REVERSE);
-        rf.setDirection(DcMotorSimple.Direction.REVERSE);
-        rr.setDirection(DcMotorSimple.Direction.FORWARD);
-
-
-        intake1 = hardwareMap.get(DcMotorEx.class, "intake1");
-        intake2 = hardwareMap.get(DcMotorEx.class, "intake2"); //if go right up
-
-        // Turret
-        turret = hardwareMap.get(DcMotorEx.class, "turret");
-        turret.setDirection(DcMotorEx.Direction.REVERSE);
-
-        intake1.setDirection(DcMotorSimple.Direction.FORWARD); //goes right in
-        intake2.setDirection(DcMotorSimple.Direction.FORWARD); // goes right up
-
-
-        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
-        shooter.setDirection(DcMotorSimple.Direction.FORWARD);
-
-        shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        PIDFCoefficients pidf = new PIDFCoefficients(P, 0, 0, F);
-        shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidf);
-        pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
-        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        pinpoint.setOffsets(-6.859031737320067, -2.7204624686654157, DistanceUnit.INCH);
-        pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 56, 8, AngleUnit.DEGREES, 90));
+        RobotHardware robotHardware = new RobotHardware();
+        robotHardware.initHardware(hardwareMap, telemetry);
+        lf = robotHardware.lf;
+        lr = robotHardware.lr;
+        rf = robotHardware.rf;
+        rr = robotHardware.rr;
+        intake1 = robotHardware.intake1;
+        intake2 = robotHardware.intake2;
+        shooter = robotHardware.shooter;
+        turret = robotHardware.turret;
+        pinpoint = robotHardware.pinpoint;
 
         telemetry.addLine("Starting Pose: x, y, theta");
 
