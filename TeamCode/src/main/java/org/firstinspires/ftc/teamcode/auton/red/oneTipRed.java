@@ -51,8 +51,10 @@ public class oneTipRed extends OpMode {
     }
     private Command shoot() {
         return sequential(
-                hold(follower)
-                        .setStart(() -> shooter.setVelocity(curTargetVelocity))
+                        hold(follower, score)
+                        .setStart(() -> {
+                            shooter.setVelocity(curTargetVelocity);
+                        })
                         .setExecute(() -> {
                             waitMs(1500);
                             intake1.setPower(1);
