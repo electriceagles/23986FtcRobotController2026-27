@@ -51,7 +51,9 @@ public class oneTipBlue extends OpMode{
     private Command shoot() {
         return sequential(
                 hold(follower)
-                        .setStart(() -> shooter.setVelocity(curTargetVelocity))
+                        .setStart(() -> {
+                            shooter.setVelocity(curTargetVelocity);
+                        })
                         .setExecute(() -> {
                             waitMs(1500);
                             intake1.setPower(1);
@@ -59,7 +61,8 @@ public class oneTipBlue extends OpMode{
                             waitMs(2500);
                         })
                         .setDone(() -> true)
-                        .setEnd(endCondition -> stopShooting()));
+                        .setEnd(endCondition -> stopShooting())
+        );
     }
 
     private void stopShooting() {
