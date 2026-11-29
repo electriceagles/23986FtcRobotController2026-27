@@ -27,7 +27,7 @@ public class fullBot2 extends OpMode {
     public static double hiveX = 81.4;
     public static double hiveY = 88.5;
 
-    static final double gearRatio = 74 / 55;
+    static final double gearRatio = 74.0 / 55.0;
     // Ticks per motor rev for the turret motor
     public static double motorPPR = 1425.1;
 
