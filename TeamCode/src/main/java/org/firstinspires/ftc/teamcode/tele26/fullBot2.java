@@ -74,9 +74,9 @@ public class fullBot2 extends OpMode {
 
         robotHardware.pinpoint.update();
 
-        robotHardware.driveMecanum(
-                -gamepad1.left_stick_y, gamepad1.left_stick_x,
-                gamepad1.right_stick_x * 0.8, powerMult);
+        Pose2D pose = robotHardware.pinpoint.getPosition();
+        double heading = pose.getHeading(AngleUnit.RADIANS);
+        drive(heading);
 
         if (gamepad1.left_bumper) {
             robotHardware.intake1.setPower(1);
@@ -102,10 +102,8 @@ public class fullBot2 extends OpMode {
         }
         lastTriangle = triangle;
 
-        Pose2D pose = robotHardware.pinpoint.getPosition();
         double robotX = pose.getX(DistanceUnit.INCH);
         double robotY = pose.getY(DistanceUnit.INCH);
-        double heading = pose.getHeading(AngleUnit.RADIANS);
 
         double dx = hiveX - robotX;
         double dy = hiveY - robotY;
@@ -145,6 +143,12 @@ public class fullBot2 extends OpMode {
         telemetry.addData("Turret power", "%.2f", power);
         telemetry.addData("At limit", atMax || atMin);
         telemetry.update();
+    }
+
+    protected void drive(double heading) {
+        robotHardware.driveMecanum(
+                -gamepad1.left_stick_y, gamepad1.left_stick_x,
+                gamepad1.right_stick_x * 0.8, powerMult);
     }
 
     private double pid(double error) {
