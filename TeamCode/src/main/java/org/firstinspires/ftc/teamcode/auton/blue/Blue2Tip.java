@@ -78,8 +78,7 @@ public class Blue2Tip extends OpMode {
 
     private Command shoot() {
         return sequential(
-                hold(follower),
-                instant(() -> shooter.setVelocity(curTargetVelocity)),
+                instant(() -> follower.hold(follower.pose())),                instant(() -> shooter.setVelocity(curTargetVelocity)),
                 waitMs(1500),
                 instant(() -> {
                     intake1.setPower(1);
@@ -98,7 +97,14 @@ public class Blue2Tip extends OpMode {
     private Command flowerDown() {
         return sequential(
                 waitMs(500),
-                instant(() -> flower.setPosition(0.5))
+                instant(() -> {
+                    intake1.setPower(1);
+                    intake2.setPower(1);
+                    flower.setPosition(0.5);
+                    waitMs(2500);
+                    intake1.setPower(0);
+                    intake2.setPower(0);
+                })
         );
     }
     private Command flowerUp() {
@@ -107,6 +113,7 @@ public class Blue2Tip extends OpMode {
                 instant(() -> flower.setPosition(0))
         );
     }
+
 
     // Autonomous routine
     public Command autoRoutine() {
@@ -127,7 +134,7 @@ public class Blue2Tip extends OpMode {
     public void init() {
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-        follower.setPose(start2shoot);
+        follower.setPose(start);
         follower.update();
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
         intake1 = hardwareMap.get(DcMotor.class, "intake1");
