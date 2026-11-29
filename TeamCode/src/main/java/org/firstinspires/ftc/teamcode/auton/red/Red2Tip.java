@@ -84,15 +84,15 @@ public class Red2Tip extends OpMode {
 
     private Command shoot() {
         return sequential(
-                hold(follower)
-                        .setStart(() -> shooter.setVelocity(curTargetVelocity))
-                        .setExecute(() -> {
-                            waitMs(1500);
-                            startIntake();
-                            waitMs(2500);
-                        })
-                        .setDone(() -> true)
-                        .setEnd(endCondition -> stopShooting())
+                hold(follower),
+                instant(() -> shooter.setVelocity(curTargetVelocity)),
+                waitMs(1500),
+                instant(() -> {
+                    intake1.setPower(1);
+                    intake2.setPower(1);
+                }),
+                waitMs(2500),
+                instant(this::stopShooting)
         );
     }
     private void startIntake() {

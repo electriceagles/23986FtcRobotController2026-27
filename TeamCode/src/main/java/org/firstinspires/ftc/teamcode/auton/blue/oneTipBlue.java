@@ -21,6 +21,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
@@ -50,18 +51,15 @@ public class oneTipBlue extends OpMode{
     }
     private Command shoot() {
         return sequential(
-                hold(follower)
-                        .setStart(() -> {
-                            shooter.setVelocity(curTargetVelocity);
-                        })
-                        .setExecute(() -> {
-                            waitMs(1500);
-                            intake1.setPower(1);
-                            intake2.setPower(1);
-                            waitMs(2500);
-                        })
-                        .setDone(() -> true)
-                        .setEnd(endCondition -> stopShooting())
+                hold(follower),
+                instant(() -> shooter.setVelocity(curTargetVelocity)),
+                waitMs(1500),
+                instant(() -> {
+                    intake1.setPower(1);
+                    intake2.setPower(1);
+                }),
+                waitMs(2500),
+                instant(this::stopShooting)
         );
     }
 
