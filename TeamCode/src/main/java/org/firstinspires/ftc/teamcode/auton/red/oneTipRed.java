@@ -38,9 +38,9 @@ public class oneTipRed extends OpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose startPose = poseFactory.of(56, 8, 90);
+    private final Pose startPose = poseFactory.of(56.026, 8, 90);
     private final Pose score = poseFactory.of(56, 24, 90);
-    private final Pose park = poseFactory.of(10.5802, 91.4761, 107.3855);
+    private final Pose park = poseFactory.of(11.5437, 93.7123, 104.3773);
     private final Pose parkControl1 = poseFactory.of(19.6097, 62.2452, 0);
 
     public Path score() {

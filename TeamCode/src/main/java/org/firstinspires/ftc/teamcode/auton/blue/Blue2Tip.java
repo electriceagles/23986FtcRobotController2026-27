@@ -41,10 +41,9 @@ public class Blue2Tip extends OpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(84.0529, 130.9288, 90);
+    private final Pose start = poseFactory.of(84.0529, 130.9288, 270);
     private final Pose start2shoot = poseFactory.of(84, 104.8049, 270);
     private final Pose toFlower = poseFactory.of(130, 95, 0);
-    private final Pose hive2Start = poseFactory.of(130, 95, 0);
     private final Pose hive2 = poseFactory.of(84, 22, 90);
     private final Pose hive2Control1 = poseFactory.of(115.5784, 40.8557, 0);
     private final Pose flower2 = poseFactory.of(94.6278, 11.525, -89.7104);
@@ -64,7 +63,7 @@ public class Blue2Tip extends OpMode {
         return Paths.line(start2shoot, toFlower).constant(toFlower);
     }
     public Path hive2() {
-        return Paths.curve(hive2Start, hive2Control1, hive2).linear(hive2Start, hive2);
+        return Paths.curve(toFlower, hive2Control1, hive2).linear(toFlower, hive2);
     }
     public Path flower2() {
         return Paths.curve(hive2, flower2Control1, flower2Control2, flower2).tangent();
@@ -78,7 +77,8 @@ public class Blue2Tip extends OpMode {
 
     private Command shoot() {
         return sequential(
-                instant(() -> follower.hold(follower.pose())),                instant(() -> shooter.setVelocity(curTargetVelocity)),
+                instant(() -> follower.hold(follower.pose())),
+                instant(() -> shooter.setVelocity(curTargetVelocity)),
                 waitMs(1500),
                 instant(() -> {
                     intake1.setPower(1);
@@ -101,7 +101,9 @@ public class Blue2Tip extends OpMode {
                     intake1.setPower(1);
                     intake2.setPower(1);
                     flower.setPosition(0.5);
-                    waitMs(2500);
+                }),
+                waitMs(2500),
+                instant(() -> {
                     intake1.setPower(0);
                     intake2.setPower(0);
                 })

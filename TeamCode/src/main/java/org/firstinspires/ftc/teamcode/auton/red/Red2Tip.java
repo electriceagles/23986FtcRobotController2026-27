@@ -41,41 +41,37 @@ public class Red2Tip extends OpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(57.4471, 10.5712, 90);
-    private final Pose start2shoot = poseFactory.of(57.5, 36.6951, 90);
-    private final Pose toFlower = poseFactory.of(11.1, 47, 180);
-    private final Pose toFlowerControl1 = poseFactory.of(30, 31, 0);
-    private final Pose toFlowerControl2 = poseFactory.of(23, 47, 0);
-    private final Pose hive2Start = toFlower;
-    private final Pose hive2 = poseFactory.of(57.5, 119.5, 270);
-    private final Pose hive2Control1 = poseFactory.of(15, 47, 0);
-    private final Pose hive2Control2 = poseFactory.of(30, 112, 0);
-    private final Pose flower2 = poseFactory.of(46.75, 130.9, 90);
-    private final Pose flower2Control = poseFactory.of(46.75, 120, 0);
-    private final Pose tip2Start = flower2;
-    private final Pose tip2 = poseFactory.of(56.5, 119.1442, 270);
-    private final Pose tip2Control = poseFactory.of(46.75, 122, 0);
-    private final Pose toParkStart = tip2;
-    private final Pose toPark = poseFactory.of(15.3236, 113.547, 180);
+    private final Pose start = poseFactory.of(59.7387, 9.0366, 90);
+    private final Pose start2shoot = poseFactory.of(59.6555, 22.8272, 90);
+    private final Pose toFlower = poseFactory.of(12.5366, 46.5442, 180);
+    private final Pose hive2Start = poseFactory.of(12.5366, 46.5442, 180);
+    private final Pose hive2 = poseFactory.of(47.3828, 118.4219, 290);
+    private final Pose hive2Control1 = poseFactory.of(35.0334, 85.6985, 0);
+    private final Pose flower2Start = poseFactory.of(47.3828, 118.4219, 270);
+    private final Pose flower2 = poseFactory.of(46.3018, 126.9129, 90);
+    private final Pose tip2Start = poseFactory.of(46.3018, 126.9129, 90);
+    private final Pose tip2 = poseFactory.of(40.7017, 117.5168, 300);
+    private final Pose toParkStart = poseFactory.of(40.7017, 117.5168, 180);
+    private final Pose toPark = poseFactory.of(9.5334, 114.1308, 180);
 
     public Path start2shoot() {
         return Paths.line(start, start2shoot).constant(start2shoot);
     }
 
     public Path toFlower() {
-        return Paths.curve(start2shoot, toFlowerControl1, toFlowerControl2, toFlower).linear(start2shoot, toFlower);
+        return Paths.line(start2shoot, toFlower).constant(toFlower);
     }
 
     public Path hive2() {
-        return Paths.curve(hive2Start, hive2Control1, hive2Control2, hive2).linear(hive2Start, hive2);
+        return Paths.curve(hive2Start, hive2Control1, hive2).linear(hive2Start, hive2);
     }
 
     public Path flower2() {
-        return Paths.curve(hive2, flower2Control, flower2).linear(hive2, flower2);
+        return Paths.line(flower2Start, flower2).linear(flower2Start, flower2);
     }
 
     public Path tip2() {
-        return Paths.curve(tip2Start, tip2Control, tip2).linear(tip2Start, tip2);
+        return Paths.line(tip2Start, tip2).linear(tip2Start, tip2);
     }
 
     public Path toPark() {
@@ -84,12 +80,10 @@ public class Red2Tip extends OpMode {
 
     private Command shoot() {
         return sequential(
-                instant(() -> follower.hold(follower.pose())),                instant(() -> shooter.setVelocity(curTargetVelocity)),
+                instant(() -> follower.hold(follower.pose())),
+                instant(() -> shooter.setVelocity(curTargetVelocity)),
                 waitMs(1500),
-                instant(() -> {
-                    startIntake();
-                    intake2.setPower(1);
-                }),
+                instant(this::startIntake),
                 waitMs(2500),
                 instant(this::stopShooting)
         );

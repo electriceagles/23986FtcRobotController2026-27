@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.auton.blue;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
@@ -27,19 +28,19 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import static com.pedropathing.ivy.pedro.PedroCommands.hold;
 
+@Configurable
 @Autonomous
 public class oneTipBlue extends OpMode{
     private DcMotor intake1, intake2;
     private DcMotorEx shooter;
-
-    public static double curTargetVelocity = -1500;
+    public static double curTargetVelocity = -1700;
     public static double P = 120.0400;
     public static double F = 14.9600;
     private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
     private final Pose startPose = poseFactory.of(85, 134, 270);
-    private final Pose score = poseFactory.of(85, 120, 270);
+    private final Pose score = poseFactory.of(83, 120, 270);
     private final Pose park = poseFactory.of(132, 48, -75.8006);
     private final Pose parkControl1 = poseFactory.of(120, 96, 0);
 
@@ -53,12 +54,12 @@ public class oneTipBlue extends OpMode{
         return sequential(
                 hold(follower, score),
                 instant(() -> shooter.setVelocity(curTargetVelocity)),
-                waitMs(1500),
+                waitMs(1567),
                 instant(() -> {
                     intake1.setPower(1);
                     intake2.setPower(1);
                 }),
-                waitMs(2500),
+                waitMs(4000),
                 instant(this::stopShooting)
         );
     }
