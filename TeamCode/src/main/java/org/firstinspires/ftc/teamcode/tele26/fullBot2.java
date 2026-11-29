@@ -110,10 +110,15 @@ public class fullBot2 extends OpMode {
         double dy = hiveY - robotY;
         double fieldAngle = Math.atan2(dy, dx);
 
-        double desired = applyLimits(wrap(fieldAngle - heading));
+        //direction to the hive relative to the robot, wrapped using the wrap func
 
-        double ticksPerRad = (motorPPR * gearRatio) / (2.0 * Math.PI);
+        double desiredWrapped = wrap(fieldAngle - heading);
+
+        double ticksPerRad = motorPPR * gearRatio / (2.0 * Math.PI);
+
         double current = Math.toRadians(turStartDeg) + robotHardware.turret.getCurrentPosition() / ticksPerRad;
+
+        double desired = getSafeTarget(current, desiredWrapped);
 
         double error = desired - current;
 
@@ -169,17 +174,29 @@ public class fullBot2 extends OpMode {
         return a;
     }
 
-    private static double applyLimits(double a) {
+    double getSafeTarget(double currentCumulative, double desiredWrapped) {
         double min = Math.toRadians(turMinDeg);
         double max = Math.toRadians(turMaxDeg);
-        if (a >= min && a <= max) return a;
-        double up = a + 2 * Math.PI;
-        double down = a - 2 * Math.PI;
-        if (up >= min && up <= max) return up;
-        if (down >= min && down <= max) return down;
 
-        double distToMin = Math.abs(wrap(a - min));
-        double distToMax = Math.abs(wrap(a - max));
-        return distToMin <= distToMax ? min : max;
+        // shortest to desired tur deg
+        double currentWrapped = wrap(currentCumulative);
+        double delta = wrap(desiredWrapped - currentWrapped); //i did wrap so it takes shortest path
+
+        // ideal target
+        double target = currentCumulative + delta;
+
+        // unwind by one full turn if target goes more than the max lim
+        if (target > max) target -= 2 * Math.PI;
+        if (target < min) target += 2 * Math.PI;
+
+        // still outside the limits? so go to the nearest limit
+        if (target > max || target < min) {
+            double toMin = Math.abs(wrap(desiredWrapped - min));
+            double toMax = Math.abs(wrap(desiredWrapped - max));
+
+            target = (toMin < toMax) ? min : max;
+        }
+
+        return target;
     }
 }
