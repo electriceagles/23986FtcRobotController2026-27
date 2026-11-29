@@ -1,58 +1,49 @@
 package org.firstinspires.ftc.teamcode.tele26;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
+import org.firstinspires.ftc.teamcode.tea.RobotHardware;
 
-import com.pedropathing.api.PoseFactory;
-import com.pedropathing.follower.Follower;
-import com.pedropathing.math.Pose;
-
-import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 @Configurable
-@TeleOp(name = "Full Bot pp Odo Tur (Blue)", group = "TeleOp")
+@TeleOp(name = "Full Bot Odo Tur", group = "TeleOp")
 public class fullBot2 extends OpMode {
 
-    DcMotorEx lf, lr, rf, rr;
-    DcMotorEx turret;
-    DcMotorEx shooter;
-    DcMotorEx intake1, intake2;
+    RobotHardware robotHardware = new RobotHardware();
 
     public static double curTargetVelocity = -1500;
-    public static double P = 120.0400;
-    public static double F = 14.9600;
-
-    // pose from pedro files
-    private Follower follower;
 
     double powerMult = 0.9;
 
-    // lifted these coords from pp visualizer
-    public static double hiveX = 84.6;
-    public static double hiveY = 70;
+    // Hive position in the same frame as the Pinpoint pose (inches)
+    public static double hiveX = 81.4;
+    public static double hiveY = 88.5;
 
     static final double gearRatio = 140.0 / 32.0;
-    // ticks per rev for the turret motor
+    // Ticks per motor rev for the turret motor
     public static double motorPPR = 1425.1;
 
     // Turret angle (deg) when the encoder is reset in init(). 0 = pointing straight forward.
     public static double turStartDeg = 0.0;
 
+
     public static double turMinDeg = -90;   // clockwise limit
     public static double turMaxDeg = 190;   // counterclockwise limit
+
 
     public static double kP = 1.6;
     public static double kD = 0.12;
     public static double kF = 0.0;
     public static double turMaxPow = 0.8;
-    public static double deadbandDeg = 0.5; // like the error bars basically its allowed to be within 0.5 deg
+    public static double deadbandDeg = 0.5;
 
     private boolean aiming = false;
     private boolean lastTriangle = false;
@@ -62,33 +53,7 @@ public class fullBot2 extends OpMode {
 
     @Override
     public void init() {
-
-        follower = Constants.create(hardwareMap);
-
-        lf = hardwareMap.get(DcMotorEx.class, "lf");
-        lr = hardwareMap.get(DcMotorEx.class, "lr");
-        rf = hardwareMap.get(DcMotorEx.class, "rf");
-        rr = hardwareMap.get(DcMotorEx.class, "rr");
-
-        intake1 = hardwareMap.get(DcMotorEx.class, "intake1");
-        intake2 = hardwareMap.get(DcMotorEx.class, "intake2");
-        intake1.setDirection(DcMotorSimple.Direction.FORWARD);
-        intake2.setDirection(DcMotorSimple.Direction.FORWARD);
-
-
-        turret = hardwareMap.get(DcMotorEx.class, "turret");
-        turret.setDirection(DcMotorEx.Direction.REVERSE);
-        turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        turret.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
-        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
-        shooter.setDirection(DcMotorSimple.Direction.FORWARD);
-        shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(P, 0, 0, F));
-
-        // Start pose= x=56, y=8, head 90 deg. this is like bottom left of fioeld
-        follower.setPose(PoseFactory.degrees().of(56, 8, 90));
+        robotHardware.initHardware(hardwareMap, telemetry);
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();
@@ -101,32 +66,32 @@ public class fullBot2 extends OpMode {
 
     @Override
     public void loop() {
-        //  pose updates
-        follower.update();
+        // must be called every loop or the pose never updates
+        robotHardware.pinpoint.update();
 
         double x = gamepad1.left_stick_x;
         double y = -gamepad1.left_stick_y;
         double rx = -gamepad1.right_stick_x;
-        lf.setPower((y + x - rx * 0.8) * powerMult);
-        rf.setPower((y - x + rx * 0.8) * powerMult);
-        lr.setPower((y - x - rx * 0.8) * powerMult);
-        rr.setPower((y + x - rx * 0.8) * powerMult);
+        robotHardware.lf.setPower((y + x - rx * 0.8) * powerMult);
+        robotHardware.rf.setPower((y - x + rx * 0.8) * powerMult);
+        robotHardware.lr.setPower((y - x - rx * 0.8) * powerMult);
+        robotHardware.rr.setPower((y + x - rx * 0.8) * powerMult);
 
         if (gamepad1.left_bumper) {
-            intake1.setPower(1);
-            intake2.setPower(1);
+            robotHardware.intake1.setPower(1);
+            robotHardware.intake2.setPower(1);
         } else if (gamepad1.left_trigger > 0.1) {
-            intake1.setPower(-1);
-            intake2.setPower(-1);
+            robotHardware.intake1.setPower(-1);
+            robotHardware.intake2.setPower(-1);
         } else {
-            intake1.setPower(0);
-            intake2.setPower(0);
+            robotHardware.intake1.setPower(0);
+            robotHardware.intake2.setPower(0);
         }
 
         if (gamepad1.right_trigger > 0.1) {
-            shooter.setVelocity(curTargetVelocity);
+            robotHardware.shooter.setVelocity(curTargetVelocity);
         } else {
-            shooter.setVelocity(0);
+            robotHardware.shooter.setVelocity(0);
         }
 
         boolean triangle = gamepad1.triangle;
@@ -136,22 +101,19 @@ public class fullBot2 extends OpMode {
         }
         lastTriangle = triangle;
 
-        Pose pose = follower.pose();
-        double robotX = pose.x();
-        double robotY = pose.y();
-        double heading = pose.heading();
+        Pose2D pose = robotHardware.pinpoint.getPosition();
+        double robotX = pose.getX(DistanceUnit.INCH);
+        double robotY = pose.getY(DistanceUnit.INCH);
+        double heading = pose.getHeading(AngleUnit.RADIANS);
 
         double dx = hiveX - robotX;
         double dy = hiveY - robotY;
         double fieldAngle = Math.atan2(dy, dx);
 
+        double desired = applyLimits(wrap(fieldAngle - heading));
+
         double ticksPerRad = (motorPPR * gearRatio) / (2.0 * Math.PI);
-        double current = Math.toRadians(turStartDeg) + turret.getCurrentPosition() / ticksPerRad;
-
-        //direction to the hive relative to the robot, wrapped using the wrap func
-        double desiredWrapped = wrap(fieldAngle - heading);
-
-        double desired = getSafeTarget(current, desiredWrapped);
+        double current = Math.toRadians(turStartDeg) + robotHardware.turret.getCurrentPosition() / ticksPerRad;
 
         double error = desired - current;
 
@@ -167,7 +129,7 @@ public class fullBot2 extends OpMode {
         if (atMax || atMin) {
             power = 0;
         }
-        turret.setPower(power);
+        robotHardware.turret.setPower(power);
 
         telemetry.addData("Aiming", aiming);
         telemetry.addData("Robot x,y,hdg", "%.1f, %.1f, %.1f", robotX, robotY, Math.toDegrees(heading));
@@ -182,9 +144,7 @@ public class fullBot2 extends OpMode {
     private double pid(double error) {
         double dt = pidTimer.seconds();
         pidTimer.reset();
-        if (dt <= 0 || dt > 0.25) {
-            dt = 0.02;
-        }
+        if (dt <= 0 || dt > 0.25) dt = 0.02;
 
         if (needsPidReset) {
             lastError = error;
@@ -204,45 +164,22 @@ public class fullBot2 extends OpMode {
     }
 
     private static double wrap(double a) {
-        while (a > Math.PI) {
-            a = a - 2 * Math.PI;
-        }
-        while (a <= -Math.PI) {
-            a = a + 2 * Math.PI;
-        }
+        while (a > Math.PI) a -= 2 * Math.PI;
+        while (a <= -Math.PI) a += 2 * Math.PI;
         return a;
     }
 
-// this thing is super complicated and i pieced tg it w reddit posts
-    private static double getSafeTarget(double currentCumulative, double desiredWrapped) {
+    private static double applyLimits(double a) {
         double min = Math.toRadians(turMinDeg);
         double max = Math.toRadians(turMaxDeg);
+        if (a >= min && a <= max) return a;
+        double up = a + 2 * Math.PI;
+        double down = a - 2 * Math.PI;
+        if (up >= min && up <= max) return up;
+        if (down >= min && down <= max) return down;
 
-        // shortest to desired tur deg
-        double currentWrapped = wrap(currentCumulative);
-        double delta = wrap(desiredWrapped - currentWrapped); //i did wrap so it takes shortest path
-
-        // ideal target
-        double target = currentCumulative + delta;
-
-        // unwind by one full turn if target goes more than the max lim
-        if (target > max) {
-            target = target - 2 * Math.PI;
-        } else if (target < min) {
-            target = target + 2 * Math.PI;
-        }
-
-        // still outside the limits? so go to the nearest limit
-        if (target > max || target < min) {
-            double distToMin = Math.abs(wrap(desiredWrapped - min));
-            double distToMax = Math.abs(wrap(desiredWrapped - max));
-            if (distToMin <= distToMax) {
-                target = min;
-            } else {
-                target = max;
-            }
-        }
-
-        return target;
+        double distToMin = Math.abs(wrap(a - min));
+        double distToMax = Math.abs(wrap(a - max));
+        return distToMin <= distToMax ? min : max;
     }
 }
