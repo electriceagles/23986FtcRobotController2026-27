@@ -84,11 +84,10 @@ public class Red2Tip extends OpMode {
 
     private Command shoot() {
         return sequential(
-                hold(follower),
-                instant(() -> shooter.setVelocity(curTargetVelocity)),
+                instant(() -> follower.hold(follower.pose())),                instant(() -> shooter.setVelocity(curTargetVelocity)),
                 waitMs(1500),
                 instant(() -> {
-                    intake1.setPower(1);
+                    startIntake();
                     intake2.setPower(1);
                 }),
                 waitMs(2500),
@@ -113,7 +112,12 @@ public class Red2Tip extends OpMode {
     private Command flowerDown() {
         return sequential(
                 waitMs(500),
-                instant(() -> flower.setPosition(0.5))
+                instant(() -> {
+                    flower.setPosition(0.5);
+                    startIntake();
+                }),
+                waitMs(2500),
+                instant(this::stopIntake)
         );
     }
     private Command flowerUp() {
