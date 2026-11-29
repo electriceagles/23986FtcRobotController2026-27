@@ -38,14 +38,9 @@ public class fullbot1 extends OpMode {
     @Override
     public void loop() {
 
-        double x = gamepad1.left_stick_x;
-        double y = -gamepad1.left_stick_y;
-        double rx = gamepad1.right_stick_x;
-
-        robotHardware.lf.setPower((y + x - rx * 0.8) * powerMult);
-        robotHardware.rf.setPower((y - x + rx * 0.8) * powerMult);
-        robotHardware.lr.setPower((y - x - rx * 0.8) * powerMult);
-        robotHardware.rr.setPower((y + x - rx * 0.8) * powerMult);
+        robotHardware.driveMecanum(
+                -gamepad1.left_stick_y, gamepad1.left_stick_x,
+                gamepad1.right_stick_x * 0.8, powerMult);
 
         if (gamepad1.left_bumper) {
             robotHardware.intake1.setPower(1);

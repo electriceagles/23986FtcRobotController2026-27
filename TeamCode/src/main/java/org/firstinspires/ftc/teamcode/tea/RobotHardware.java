@@ -80,4 +80,20 @@ public class RobotHardware {
         telemetry.addData("Status", "Initialized");
         telemetry.update();
     }
+
+    public void driveMecanum(double forward, double strafe, double turn, double powerMultiplier) {
+        double lfPower = forward + strafe + turn;
+        double rfPower = forward - strafe - turn;
+        double lrPower = forward - strafe + turn;
+        double rrPower = forward + strafe - turn;
+
+        double maxPower = Math.max(1.0, Math.max(
+                Math.max(Math.abs(lfPower), Math.abs(rfPower)),
+                Math.max(Math.abs(lrPower), Math.abs(rrPower))));
+
+        lf.setPower(lfPower / maxPower * powerMultiplier);
+        rf.setPower(rfPower / maxPower * powerMultiplier);
+        lr.setPower(lrPower / maxPower * powerMultiplier);
+        rr.setPower(rrPower / maxPower * powerMultiplier);
+    }
 }
