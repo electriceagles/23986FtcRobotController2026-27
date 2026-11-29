@@ -27,7 +27,7 @@ public class fullBot2 extends OpMode {
     public static double hiveX = 81.4;
     public static double hiveY = 88.5;
 
-    static final double gearRatio = 140.0 / 32.0;
+    static final double gearRatio = 74 / 55;
     // Ticks per motor rev for the turret motor
     public static double motorPPR = 1425.1;
 
@@ -54,6 +54,9 @@ public class fullBot2 extends OpMode {
     @Override
     public void init() {
         robotHardware.initHardware(hardwareMap, telemetry);
+        // Set starting position for this OpMode
+
+        robotHardware.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 84.0529, 130.9288, AngleUnit.DEGREES, 90));
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();
@@ -67,6 +70,8 @@ public class fullBot2 extends OpMode {
     @Override
     public void loop() {
         // must be called every loop or the pose never updates
+        //pose bc u cant trust tauha
+
         robotHardware.pinpoint.update();
 
         robotHardware.driveMecanum(
