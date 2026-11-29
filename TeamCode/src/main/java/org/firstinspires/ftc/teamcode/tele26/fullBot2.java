@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.tele26;
 
 import com.bylazar.configurables.annotations.Configurable;
-import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -11,12 +10,14 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
+
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Configurable
-@TeleOp(name = "Full Bot Odo Tur", group = "TeleOp")
+@TeleOp(name = "Full Bot pp Odo Tur (Blue)", group = "TeleOp")
 public class fullBot2 extends OpMode {
 
     DcMotorEx lf, lr, rf, rr;
@@ -28,31 +29,30 @@ public class fullBot2 extends OpMode {
     public static double P = 120.0400;
     public static double F = 14.9600;
 
-    GoBildaPinpointDriver pinpoint;
+    // pose from pedro files
+    private Follower follower;
 
     double powerMult = 0.9;
 
-    // Hive position in the same frame as the Pinpoint pose (inches)
-    public static double hiveX = 81.4;
-    public static double hiveY = 88.5;
+    // lifted these coords from pp visualizer
+    public static double hiveX = 84.6;
+    public static double hiveY = 70;
 
     static final double gearRatio = 140.0 / 32.0;
-    // Ticks per motor rev for the turret motor
+    // ticks per rev for the turret motor
     public static double motorPPR = 1425.1;
 
     // Turret angle (deg) when the encoder is reset in init(). 0 = pointing straight forward.
     public static double turStartDeg = 0.0;
 
-
     public static double turMinDeg = -90;   // clockwise limit
     public static double turMaxDeg = 190;   // counterclockwise limit
-
 
     public static double kP = 1.6;
     public static double kD = 0.12;
     public static double kF = 0.0;
     public static double turMaxPow = 0.8;
-    public static double deadbandDeg = 0.5;
+    public static double deadbandDeg = 0.5; // like the error bars basically its allowed to be within 0.5 deg
 
     private boolean aiming = false;
     private boolean lastTriangle = false;
@@ -62,22 +62,20 @@ public class fullBot2 extends OpMode {
 
     @Override
     public void init() {
+
+        follower = Constants.create(hardwareMap);
+
         lf = hardwareMap.get(DcMotorEx.class, "lf");
         lr = hardwareMap.get(DcMotorEx.class, "lr");
         rf = hardwareMap.get(DcMotorEx.class, "rf");
         rr = hardwareMap.get(DcMotorEx.class, "rr");
-
-        lf.setDirection(DcMotorSimple.Direction.REVERSE);
-        lr.setDirection(DcMotorSimple.Direction.REVERSE);
-        rf.setDirection(DcMotorSimple.Direction.REVERSE);
-        rr.setDirection(DcMotorSimple.Direction.FORWARD);
 
         intake1 = hardwareMap.get(DcMotorEx.class, "intake1");
         intake2 = hardwareMap.get(DcMotorEx.class, "intake2");
         intake1.setDirection(DcMotorSimple.Direction.FORWARD);
         intake2.setDirection(DcMotorSimple.Direction.FORWARD);
 
-        // Turret: encoder reset here, so the turret MUST be pointing straight forward at INIT
+
         turret = hardwareMap.get(DcMotorEx.class, "turret");
         turret.setDirection(DcMotorEx.Direction.REVERSE);
         turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -89,10 +87,8 @@ public class fullBot2 extends OpMode {
         shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(P, 0, 0, F));
 
-        pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
-        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD);
-        pinpoint.setOffsets(-6.518500620924582, -8.005260557640257, DistanceUnit.INCH);
-        pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 93, 0, AngleUnit.DEGREES, 90));
+        // Start pose= x=56, y=8, head 90 deg. this is like bottom left of fioeld
+        follower.setPose(PoseFactory.degrees().of(56, 8, 90));
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();
@@ -105,8 +101,8 @@ public class fullBot2 extends OpMode {
 
     @Override
     public void loop() {
-        // must be called every loop or the pose never updates
-        pinpoint.update();
+        //  pose updates
+        follower.update();
 
         double x = gamepad1.left_stick_x;
         double y = -gamepad1.left_stick_y;
@@ -140,19 +136,22 @@ public class fullBot2 extends OpMode {
         }
         lastTriangle = triangle;
 
-        Pose2D pose = pinpoint.getPosition();
-        double robotX = pose.getX(DistanceUnit.INCH);
-        double robotY = pose.getY(DistanceUnit.INCH);
-        double heading = pose.getHeading(AngleUnit.RADIANS);
+        Pose pose = follower.pose();
+        double robotX = pose.x();
+        double robotY = pose.y();
+        double heading = pose.heading();
 
         double dx = hiveX - robotX;
         double dy = hiveY - robotY;
         double fieldAngle = Math.atan2(dy, dx);
 
-        double desired = applyLimits(wrap(fieldAngle - heading));
-
         double ticksPerRad = (motorPPR * gearRatio) / (2.0 * Math.PI);
         double current = Math.toRadians(turStartDeg) + turret.getCurrentPosition() / ticksPerRad;
+
+        //direction to the hive relative to the robot, wrapped using the wrap func
+        double desiredWrapped = wrap(fieldAngle - heading);
+
+        double desired = getSafeTarget(current, desiredWrapped);
 
         double error = desired - current;
 
@@ -183,7 +182,9 @@ public class fullBot2 extends OpMode {
     private double pid(double error) {
         double dt = pidTimer.seconds();
         pidTimer.reset();
-        if (dt <= 0 || dt > 0.25) dt = 0.02;
+        if (dt <= 0 || dt > 0.25) {
+            dt = 0.02;
+        }
 
         if (needsPidReset) {
             lastError = error;
@@ -203,22 +204,45 @@ public class fullBot2 extends OpMode {
     }
 
     private static double wrap(double a) {
-        while (a > Math.PI) a -= 2 * Math.PI;
-        while (a <= -Math.PI) a += 2 * Math.PI;
+        while (a > Math.PI) {
+            a = a - 2 * Math.PI;
+        }
+        while (a <= -Math.PI) {
+            a = a + 2 * Math.PI;
+        }
         return a;
     }
 
-    private static double applyLimits(double a) {
+// this thing is super complicated and i pieced tg it w reddit posts
+    private static double getSafeTarget(double currentCumulative, double desiredWrapped) {
         double min = Math.toRadians(turMinDeg);
         double max = Math.toRadians(turMaxDeg);
-        if (a >= min && a <= max) return a;
-        double up = a + 2 * Math.PI;
-        double down = a - 2 * Math.PI;
-        if (up >= min && up <= max) return up;
-        if (down >= min && down <= max) return down;
 
-        double distToMin = Math.abs(wrap(a - min));
-        double distToMax = Math.abs(wrap(a - max));
-        return distToMin <= distToMax ? min : max;
+        // shortest to desired tur deg
+        double currentWrapped = wrap(currentCumulative);
+        double delta = wrap(desiredWrapped - currentWrapped); //i did wrap so it takes shortest path
+
+        // ideal target
+        double target = currentCumulative + delta;
+
+        // unwind by one full turn if target goes more than the max lim
+        if (target > max) {
+            target = target - 2 * Math.PI;
+        } else if (target < min) {
+            target = target + 2 * Math.PI;
+        }
+
+        // still outside the limits? so go to the nearest limit
+        if (target > max || target < min) {
+            double distToMin = Math.abs(wrap(desiredWrapped - min));
+            double distToMax = Math.abs(wrap(desiredWrapped - max));
+            if (distToMin <= distToMax) {
+                target = min;
+            } else {
+                target = max;
+            }
+        }
+
+        return target;
     }
 }
