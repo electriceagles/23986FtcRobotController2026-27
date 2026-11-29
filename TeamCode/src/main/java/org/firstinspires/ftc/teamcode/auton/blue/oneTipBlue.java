@@ -51,7 +51,7 @@ public class oneTipBlue extends OpMode{
     }
     private Command shoot() {
         return sequential(
-                hold(follower),
+                hold(follower, score),
                 instant(() -> shooter.setVelocity(curTargetVelocity)),
                 waitMs(1500),
                 instant(() -> {
