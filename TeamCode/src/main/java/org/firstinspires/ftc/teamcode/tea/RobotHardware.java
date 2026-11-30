@@ -75,7 +75,6 @@ public class RobotHardware {
         pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.REVERSED);
         pinpoint.setOffsets(3.4151146355576403, -0.40707573177307615, DistanceUnit.INCH);
-        pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 93, 0, AngleUnit.DEGREES, 90));
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();
