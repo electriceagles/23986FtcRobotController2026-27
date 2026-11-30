@@ -24,62 +24,74 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
-import static com.pedropathing.ivy.pedro.PedroCommands.*;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+import static com.pedropathing.ivy.pedro.PedroCommands.hold;
 
 @Autonomous
 public class oneTipRed extends OpMode {
     private DcMotor intake1, intake2;
     private DcMotorEx shooter;
-
-    public static double curTargetVelocity = -1500;
+    public static double curTargetVelocity = -1700;
     public static double P = 120.0400;
     public static double F = 14.9600;
     private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
-
     private final Pose startPose = poseFactory.of(56.026, 8, 90);
     private final Pose score = poseFactory.of(56, 24, 90);
-    private final Pose park = poseFactory.of(11.5437, 93.7123, 104.3773);
-    private final Pose parkControl1 = poseFactory.of(19.6097, 62.2452, 0);
-
+    private final Pose park = poseFactory.of(11.5437, 93.7123, 114.4022);
+    private final Pose parkControl1 = poseFactory.of(35.4339, 41.0518, 0);
     public Path score() {
-        return line(startPose, score).linear(startPose, score);
-    }
-
+            return line(startPose, score).linear(startPose, score);
+        }
     public Path park() {
-        return curve(score, parkControl1, park).tangent();
-    }
+            return curve(score, parkControl1, park).tangent();
+        }
+
     private Command shoot() {
-        return sequential(
-                hold(follower, score),
-                instant(() -> shooter.setVelocity(curTargetVelocity)),
-                waitMs(1500),
-                instant(() -> {
-                    intake1.setPower(1);
-                    intake2.setPower(1);
-                }),
-                waitMs(2500),
-                instant(this::stopShooting)
-        );
+            return sequential(
+                    hold(follower, score),
+                    instant(() -> shooter.setVelocity(curTargetVelocity)),
+                    waitMs(1567),
+                    instant(() -> {
+                        intake1.setPower(1);
+                        intake2.setPower(1);
+                    }),
+                    waitMs(4000),
+                    instant(this::stopShooting)
+            );
     }
-
     private void stopShooting() {
-        intake1.setPower(0);
-        intake2.setPower(0);
-        shooter.setVelocity(0);
+            intake1.setPower(0);
+            intake2.setPower(0);
+            shooter.setVelocity(0);
+    }
+    private Command autoRoutine() {
+        return sequential(
+            follow(follower, score()),
+            shoot(),
+            follow(follower, park())
+        );
     }
 
-    private Command autoRoutine(){
-        return sequential(
-                follow(follower, score()),
-                shoot(),
-                follow(follower, park())
-        );
+    @Override
+    public void start(){
+        schedule(autoRoutine());
     }
     @Override
-    public void init() {
+    public void loop(){
+        follower.update();
+        Scheduler.execute();
+    }
+    @Override
+    public void stop(){
         Scheduler.reset();
+        stopShooting();
+    }
+    @Override
+    public void init(){
+        Scheduler.reset();
+
         follower = Constants.create(hardwareMap);
         follower.setPose(startPose);
         follower.update();
@@ -89,24 +101,10 @@ public class oneTipRed extends OpMode {
 
         shooter.setDirection(DcMotorSimple.Direction.FORWARD);
         intake2.setDirection(DcMotorSimple.Direction.FORWARD);
-        intake1.setDirection(DcMotorSimple.Direction.FORWARD);
+        intake1.setDirection(DcMotorSimple.Direction.REVERSE);
 
         shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(P, 0, 0, F));
-    }
-    @Override
-    public void start() {
-        schedule(autoRoutine());
-    }
-    @Override
-    public void loop() {
-        follower.update();
-        Scheduler.execute();
-    }
 
-    @Override
-    public void stop() {
-        Scheduler.reset();
-        stopShooting();
     }
 }

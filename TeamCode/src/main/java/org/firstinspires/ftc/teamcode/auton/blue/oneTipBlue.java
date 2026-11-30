@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.auton.blue;
 
-import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
@@ -28,7 +27,6 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import static com.pedropathing.ivy.pedro.PedroCommands.hold;
 
-@Configurable
 @Autonomous
 public class oneTipBlue extends OpMode{
     private DcMotor intake1, intake2;

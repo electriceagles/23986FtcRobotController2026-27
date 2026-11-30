@@ -56,7 +56,7 @@ public class fullBot2 extends OpMode {
         robotHardware.initHardware(hardwareMap, telemetry);
         // Set starting position for this OpMode
 
-        robotHardware.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 84.0529, 130.9288, AngleUnit.DEGREES, 270));
+        //robotHardware.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 84.0529, 130.9288, AngleUnit.DEGREES, 270));
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();
