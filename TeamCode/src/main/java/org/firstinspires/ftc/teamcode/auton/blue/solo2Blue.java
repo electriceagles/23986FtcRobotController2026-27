@@ -32,26 +32,26 @@ public class solo2Blue extends OpMode {
     private DcMotor intake1, intake2;
     private DcMotorEx shooter;
     private Servo flower;
-    public static double curTargetVelocity = -1700;
-    public static double P = 120.0400;
-    public static double F = 14.9600;
+    public static double curTargetVelocity = -1530;
+    public static double P = 121.25;
+    public static double F = 16.5;
     private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
     private final Pose start = poseFactory.of(84, 131.0145, 90);
-    private final Pose start2shoot = poseFactory.of(84, 112.0627, 270);
-    private final Pose toFlowerStart = poseFactory.of(84, 112.0627, 270);
+    private final Pose start2shoot = poseFactory.of(84, 132, 270);
+    private final Pose toFlowerStart = poseFactory.of(84, 132, 270);
     private final Pose toFlower = poseFactory.of(130, 94.9488, 0);
     private final Pose hive2Start = poseFactory.of(130, 94.9488, 0);
-    private final Pose hive2 = poseFactory.of(103.2639, 23.4358, 115);
-    private final Pose flower2Start = poseFactory.of(103.2639, 23.4358, 115);
+    private final Pose hive2 = poseFactory.of(105.1581, 21.103, 125);
+    private final Pose flower2Start = poseFactory.of(105.1581, 21.103, 115);
     private final Pose flower2 = poseFactory.of(92.147, 12.8742, 280);
     private final Pose flower2Control1 = poseFactory.of(101.8621, 12.0928, 0);
     private final Pose flower2Control2 = poseFactory.of(89.3948, 28.6181, 0);
     private final Pose flower2Control3 = poseFactory.of(84.2432, 21.9366, 0);
-    private final Pose tip2 = poseFactory.of(67.0648, 20.7292, 59.615);
-    private final Pose tip2Control1 = poseFactory.of(74.4174, 33.269, 0);
-    private final Pose parkStart = poseFactory.of(67.0648, 20.7292, 55);
+    private final Pose tip2 = poseFactory.of(64.9706, 19.3818, 53.2484);
+    private final Pose tip2Control1 = poseFactory.of(72.3754, 29.2974, 0);
+    private final Pose parkStart = poseFactory.of(64.9706, 19.3818, 55);
     private final Pose park = poseFactory.of(127.0525, 24.0843, 0);
 
     public Path Start() {
@@ -98,12 +98,12 @@ public class solo2Blue extends OpMode {
         return sequential(
                 instant(() -> follower.hold(follower.pose())),
                 instant(() -> shooter.setVelocity(curTargetVelocity)),
-                waitMs(1500),
+                waitMs(1600),
                 instant(() -> {
                     intake1.setPower(1);
                     intake2.setPower(1);
                 }),
-                waitMs(2500),
+                waitMs(2200),
                 instant(this::stopShooting)
         );
     }

@@ -31,14 +31,14 @@ import static com.pedropathing.ivy.pedro.PedroCommands.hold;
 public class oneTipBlue extends OpMode{
     private DcMotor intake1, intake2;
     private DcMotorEx shooter;
-    public static double curTargetVelocity = -1700;
-    public static double P = 120.0400;
-    public static double F = 14.9600;
+    public static double curTargetVelocity = -1530;
+    public static double P = 121.25;
+    public static double F = 16.5;
     private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
     private final Pose startPose = poseFactory.of(85, 134, 270);
-    private final Pose score = poseFactory.of(83, 120, 270);
+    private final Pose score = poseFactory.of(85, 132, 270);
     private final Pose park = poseFactory.of(132, 48, -75.8006);
     private final Pose parkControl1 = poseFactory.of(120, 96, 0);
 
@@ -52,12 +52,12 @@ public class oneTipBlue extends OpMode{
         return sequential(
                 hold(follower, score),
                 instant(() -> shooter.setVelocity(curTargetVelocity)),
-                waitMs(1567),
+                waitMs(1600),
                 instant(() -> {
                     intake1.setPower(1);
                     intake2.setPower(1);
                 }),
-                waitMs(4000),
+                waitMs(2200),
                 instant(this::stopShooting)
         );
     }
