@@ -5,6 +5,7 @@ import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.teamcode.tea.RobotHardware;
@@ -35,12 +36,12 @@ public class fullBot2 extends OpMode {
     public static double turStartDeg = 0.0;
 
 
-    public static double turMinDeg = -90;   // clockwise limit
-    public static double turMaxDeg = 190;   // counterclockwise limit
+    public static double turMinDeg = -35;   // clockwise limit
+    public static double turMaxDeg = 23;   // counterclockwise limit
 
 
-    public static double kP = 1.6;
-    public static double kD = 0.12;
+    public static double kP = 0;
+    public static double kD = 0;
     public static double kF = 0.0;
     public static double turMaxPow = 0.8;
     public static double deadbandDeg = 0.5;
@@ -54,16 +55,20 @@ public class fullBot2 extends OpMode {
     @Override
     public void init() {
         robotHardware.initHardware(hardwareMap, telemetry);
-        // Set starting position for this OpMode
+        robotHardware.turret.setDirection(DcMotorSimple.Direction.FORWARD);
 
-        //robotHardware.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 84.0529, 130.9288, AngleUnit.DEGREES, 270));
+
+        robotHardware.turret.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+        robotHardware.turret.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+
+        robotHardware.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 84.0529, 130.9288, AngleUnit.DEGREES, 270));
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();
     }
-
     @Override
     public void start() {
+
         pidTimer.reset();
     }
 

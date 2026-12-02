@@ -26,7 +26,7 @@ public class RobotHardware {
     public DcMotorEx intake1, intake2;
 
     public GoBildaPinpointDriver pinpoint;
-    
+
     public void initHardware(HardwareMap hardwareMap, Telemetry telemetry) {
         lf = hardwareMap.get(DcMotorEx.class, "lf");
         lr = hardwareMap.get(DcMotorEx.class, "lr");
@@ -83,9 +83,10 @@ public class RobotHardware {
     // vertical = -gamepad1.left_stick_y
     // horizontal = gamepad1.left_stick_x
     // pivot = gamepad1.right_stick_x
-    public void driveTest(double vertical, double horizontal, double pivot) { 
+    public void driveTest(double vertical, double horizontal, double pivot) {
         rf.setPower(((vertical - horizontal) - pivot) * 0.8); // 0.8 is powermultiplier
         rr.setPower(((vertical + horizontal) - pivot) * 0.8);
         lf.setPower((vertical + horizontal + pivot) * 0.8);
         lr.setPower(((vertical - horizontal) + pivot) * 0.8);
+    }
 }
