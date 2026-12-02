@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.tea;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.pedropathing.math.Pose;
 
 /**
  * The Globals file is only for you guys to store all your variables.
@@ -22,6 +23,10 @@ public class Globals {
     public static double kF = 0.0;
     public static double turMaxPow = 0.8;
     public static double deadbandDeg = 0.5;
+
+    public static Pose autonEndPose = new Pose(0,0,0);
+    //auton stop function js needs to add: Globals.autonEndPose = follower.pose();
+    //in teleop, initialize with: follower.setPose(Globals.autonEndPose);  and follower.update();
 
     // Feel free to add more variables here for anything else, I just added these as a starter
 }
