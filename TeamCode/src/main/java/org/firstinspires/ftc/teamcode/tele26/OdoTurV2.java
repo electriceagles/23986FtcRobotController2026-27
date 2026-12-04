@@ -26,6 +26,10 @@ public class OdoTurV2 extends OpMode {
     public static double hiveX = 81.4;
     public static double hiveY = 88.5;
 
+    public static double startX = 84.0529;
+    public static double startY = 130.9288;
+    public static double startHeading = 270;
+
     // Turret PID
     public static double kP = 0.05;
     public static double kD = 0;
@@ -56,7 +60,7 @@ public class OdoTurV2 extends OpMode {
         robotHardware.turret.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         robotHardware.turret.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
 
-        robotHardware.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 84.0529, 130.9288, AngleUnit.DEGREES, 270));
+        robotHardware.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, startX, startY, AngleUnit.DEGREES, startHeading));
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();
