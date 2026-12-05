@@ -4,8 +4,10 @@ import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.teamcode.tea.RobotHardware;
@@ -23,6 +25,8 @@ public class fullBot2 extends OpMode {
     public static double curTargetVelocity = -1500;
 
     double powerMult = 0.9;
+
+
 
     // Hive position in the same frame as the Pinpoint pose (inches)
     public static double hiveX = 81.4;
@@ -66,6 +70,7 @@ public class fullBot2 extends OpMode {
         robotHardware.turret.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
 
         robotHardware.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, startX, startY, AngleUnit.DEGREES, startHeading));
+
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();
