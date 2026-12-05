@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.pedropathing.follower.Follower;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.tea.Globals;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
@@ -98,6 +99,7 @@ public class oneTipRed extends OpMode {
     public void stop(){
         Scheduler.reset();
         stopShooting();
+        Globals.autonEndPose = follower.pose();
     }
     @Override
     public void init(){
