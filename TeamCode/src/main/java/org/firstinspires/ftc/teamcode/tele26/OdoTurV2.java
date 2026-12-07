@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.tele26;
 import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -23,25 +24,28 @@ public class OdoTurV2 extends OpMode {
     double powerMult = 0.9;
 
     // Hive position
-    public static double hiveX = 81.4;
-    public static double hiveY = 88.5;
+    public static double hiveX = 85;
+    public static double hiveY = 70;
 
-    public static double startX = 84.0529;
-    public static double startY = 130.9288;
-    public static double startHeading = 270;
+    public static double startX = 8.5;
+    public static double startY = 8.3;
+    public static double startHeading = 90;
 
     // Turret PID
-    public static double kP = 0.05;
-    public static double kD = 0;
+    public static double kP = 0.06;
+    public static double kD = 0.0005;
 
-    //  wire limits in motor ticks
-    // @TODO: tune using telemetry
-    public static int turMinTicks = -186;
-    public static int turMaxTicks = 122;
+    // Turret angle limits (degrees, relative to the robot's front)
+    // If the hive needs more than this, the turret goes to the limit and stops
+    public static double turMinDeg = -60;
+    public static double turMaxDeg = 23;
+
+    // Start slowing the turret this many degrees before a limit
+    public static double slowZoneDeg = 7.5;
 
     static final double gearRatio = 74.0 / 55.0;
     // Ticks per motor rev for the turret motor
-    public static double motorPPR = 1425.1;
+    public static double motorPPR = 537.7;
 
     double currentTurretDeg = 0;
 
@@ -59,6 +63,7 @@ public class OdoTurV2 extends OpMode {
 
         robotHardware.turret.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         robotHardware.turret.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+        robotHardware.turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         robotHardware.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, startX, startY, AngleUnit.DEGREES, startHeading));
 
@@ -96,6 +101,7 @@ public class OdoTurV2 extends OpMode {
             robotHardware.shooter.setVelocity(0);
         }
 
+        // Triangle toggles aiming on and off
         boolean triangle = gamepad1.triangle;
         if (triangle && !lastTriangle) {
             aiming = !aiming;
@@ -113,50 +119,74 @@ public class OdoTurV2 extends OpMode {
         double dy = hiveY - currY;
         double dx = hiveX - currX;
 
-        double turretDeg = getInDeg(robotHardware.turret.getCurrentPosition());
+        int turretTicks = robotHardware.turret.getCurrentPosition();
+        double turretDeg = getInDeg(turretTicks);
         currentTurretDeg = turretDeg + currHeading;
 
+        // field angle from the robot to the hive
         double angle = Math.toDegrees(Math.atan2(dy, dx));
-        double error = angle - currentTurretDeg;
 
-        // FIX 2: wrap the error to -180..180 so it never takes the long way around
-        while (error > 180) {
-            error = error - 360;
+        // angle the turret needs, relative to the robot
+        double desiredTurretDeg = wrapDeg(angle - currHeading);
+
+        // if the hive is outside the allowed angle range, aim at the nearest limit instead
+        double targetTurretDeg = desiredTurretDeg;
+        boolean targetClamped = false;
+
+        if (desiredTurretDeg > turMaxDeg || desiredTurretDeg < turMinDeg) {
+            targetClamped = true;
+            double distToMax = Math.abs(wrapDeg(desiredTurretDeg - turMaxDeg));
+            double distToMin = Math.abs(wrapDeg(desiredTurretDeg - turMinDeg));
+            if (distToMax <= distToMin) {
+                targetTurretDeg = turMaxDeg;
+            } else {
+                targetTurretDeg = turMinDeg;
+            }
         }
-        while (error <= -180) {
-            error = error + 360;
-        }
+
+        // both values are inside the turret's range, so no wrapping is needed here
+        double error = targetTurretDeg - turretDeg;
 
         double pidVals = 0;
         if (aiming) {
             pidVals = runPid(error);
         }
 
-        // if  angle beyond the turrets limit no power
-        int turretTicks = robotHardware.turret.getCurrentPosition();
+        // safety: ramp power down as the turret nears a limit, and cut it at the limit
         boolean atMax = false;
         boolean atMin = false;
 
-        if (turretTicks >= turMaxTicks && pidVals > 0) {
-            pidVals = 0;
-            atMax = true;
+        if (pidVals > 0) {
+            double degToMax = turMaxDeg - turretDeg;
+            if (degToMax <= 0) {
+                pidVals = 0;
+                atMax = true;
+            } else if (degToMax < slowZoneDeg) {
+                double scale = degToMax / slowZoneDeg;
+                pidVals = pidVals * scale;
+            }
         }
-        if (turretTicks <= turMinTicks && pidVals < 0) {
-            pidVals = 0;
-            atMin = true;
+
+        if (pidVals < 0) {
+            double degToMin = turretDeg - turMinDeg;
+            if (degToMin <= 0) {
+                pidVals = 0;
+                atMin = true;
+            } else if (degToMin < slowZoneDeg) {
+                double scale = degToMin / slowZoneDeg;
+                pidVals = pidVals * scale;
+            }
         }
 
         robotHardware.turret.setPower(pidVals);
 
         telemetry.addData("Aiming", aiming);
-        telemetry.addData("At limit", atMax || atMin);
         telemetry.addData("Pose x (in)", "%.2f", currX);
         telemetry.addData("Pose y (in)", "%.2f", currY);
         telemetry.addData("Pose heading (deg)", "%.2f", currHeading);
         telemetry.addData("Turret angle (deg)", "%.2f", turretDeg);
-        telemetry.addData("Turret ticks", turretTicks);
-        telemetry.addData("Current angle (deg)", "%.2f", currentTurretDeg);
-        telemetry.addData("Desired angle (deg)", "%.2f", angle);
+        telemetry.addData("Desired turret (deg)", "%.2f", targetTurretDeg);
+        telemetry.addData("Current turret (deg)", "%.2f", currentTurretDeg);
         telemetry.addData("Error (deg)", "%.2f", error);
         telemetry.addData("PID vals", "%.3f", pidVals);
         telemetry.update();
@@ -178,6 +208,18 @@ public class OdoTurV2 extends OpMode {
         lastError = error;
 
         return kP * error + kD * derivative;
+    }
+
+    // wrap an angle into -180..180
+    private double wrapDeg(double deg) {
+        double wrapped = deg;
+        while (wrapped > 180) {
+            wrapped = wrapped - 360;
+        }
+        while (wrapped <= -180) {
+            wrapped = wrapped + 360;
+        }
+        return wrapped;
     }
 
     //  turret motor ticks into turret degrees
