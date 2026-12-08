@@ -26,8 +26,8 @@ public class RobotHardware {
     public DcMotorEx intake1, intake2;
 
     public GoBildaPinpointDriver pinpoint;
-    public static double P = 120.0400;
-    public static double F = 14.9600;
+    public static double P = 132.1200;
+    public static double F = 16.2000;
 
     public void initHardware(HardwareMap hardwareMap, Telemetry telemetry) {
         lf = hardwareMap.get(DcMotorEx.class, "lf");
