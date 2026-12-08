@@ -15,8 +15,11 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 public class shooterTest extends OpMode {
 
     DcMotorEx shooter;
+    DcMotorEx intake1, intake2;
 
-    public static double highV = 1500; // tune to minimize error for this, and then figure out optimal velocity for hives
+
+
+    public static double highV = -1500; // tune to minimize error for this, and then figure out optimal velocity for hives
     public double lowV = 900;
 
     public static double curTargVel = highV;
@@ -36,6 +39,10 @@ public class shooterTest extends OpMode {
 
         PIDFCoefficients pidf = new PIDFCoefficients(P, 0, 0, F);
         shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidf);
+        intake1 = hardwareMap.get(DcMotorEx.class, "intake1");
+        intake2 = hardwareMap.get(DcMotorEx.class, "intake2");
+        intake1.setDirection(DcMotorSimple.Direction.FORWARD);
+        intake2.setDirection(DcMotorSimple.Direction.FORWARD);
         // Initialize your hardware here
         telemetry.addData("Status", "Initialized");
         telemetry.update();
@@ -77,10 +84,21 @@ public class shooterTest extends OpMode {
         PIDFCoefficients pidf = new PIDFCoefficients(P, 0, 0, F);
         shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidf);
 
-        if (gamepad1.left_trigger > 0.1) {
+        if (gamepad1.right_trigger > 0.1) {
             shooter.setVelocity(curTargVel);
         } else {
             shooter.setVelocity(0);
+        }
+
+        if (gamepad1.left_bumper) {
+            intake1.setPower(1);
+            intake2.setPower(1);
+        } else if (gamepad1.left_trigger > 0.1) {
+            intake1.setPower(-1);
+            intake2.setPower(-1);
+        } else {
+            intake1.setPower(0);
+            intake2.setPower(0);
         }
 
         double curVel = shooter.getVelocity();
