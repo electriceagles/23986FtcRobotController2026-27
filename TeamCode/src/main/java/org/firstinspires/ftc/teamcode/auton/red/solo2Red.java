@@ -22,6 +22,7 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.tea.Globals;
 
 @Autonomous
 public class solo2Red extends OpMode {
@@ -126,6 +127,7 @@ public class solo2Red extends OpMode {
     public void stop(){
         Scheduler.reset();
         stopShooting();
+        Globals.autonEndPose = follower.pose();
     }
     @Override
     public void init(){
