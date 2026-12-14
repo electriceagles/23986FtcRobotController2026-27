@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.tea.RobotHardware;
 
@@ -18,6 +19,9 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 public class OdoTurV2 extends OpMode {
 
     RobotHardware robotHardware = new RobotHardware();
+    public Servo gate;
+    public static double open = 1.0;
+    public static double close = 0.0;
 
     public static double curTargetVelocity = -1500;
 
@@ -66,6 +70,7 @@ public class OdoTurV2 extends OpMode {
         robotHardware.turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         robotHardware.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, startX, startY, AngleUnit.DEGREES, startHeading));
+        gate = hardwareMap.get(Servo.class, "gate");
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();
@@ -99,6 +104,12 @@ public class OdoTurV2 extends OpMode {
             robotHardware.shooter.setVelocity(curTargetVelocity);
         } else {
             robotHardware.shooter.setVelocity(0);
+        }
+
+        if (gamepad1.circle) {
+            gate.setPosition(open); // Open
+        } else {
+            gate.setPosition(close); // Close
         }
 
         // Triangle toggles aiming on and off
