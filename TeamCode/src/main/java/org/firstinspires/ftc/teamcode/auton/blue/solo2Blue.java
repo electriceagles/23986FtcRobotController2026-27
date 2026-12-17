@@ -8,6 +8,7 @@ import com.pedropathing.follower.Follower;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.tea.Globals;
+import org.firstinspires.ftc.teamcode.tea.RobotHardware;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
@@ -16,12 +17,6 @@ import com.pedropathing.paths.Path;
 
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
-import com.qualcomm.robotcore.hardware.Servo;
-
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
@@ -30,37 +25,30 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 @Autonomous
 public class solo2Blue extends OpMode {
-    private DcMotor intake1, intake2;
-    private DcMotorEx shooter;
-    private Servo flower;
+    RobotHardware robotHardware = new RobotHardware();
+
     public static double curTargetVelocity = -1530;
-    public static double P = 121.25;
-    public static double F = 16.5;
+
     private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
-    private final Pose start = poseFactory.of(84, 131.0145, 90);
-    private final Pose start2shoot = poseFactory.of(84, 132, 270);
-    private final Pose toFlowerStart = poseFactory.of(84, 132, 270);
-    private final Pose toFlower = poseFactory.of(130, 94.9488, 0);
-    private final Pose hive2Start = poseFactory.of(130, 94.9488, 0);
+
+    private final Pose start = poseFactory.of(84, 130.9893, 270);
+    private final Pose shootToFlower = poseFactory.of(128.8727, 94.2473, 0);
+    private final Pose hive2Start = poseFactory.of(128.8727, 94.2473, 0);
     private final Pose hive2 = poseFactory.of(105.1581, 21.103, 125);
     private final Pose flower2Start = poseFactory.of(105.1581, 21.103, 115);
-    private final Pose flower2 = poseFactory.of(92.147, 12.8742, 280);
-    private final Pose flower2Control1 = poseFactory.of(101.8621, 12.0928, 0);
-    private final Pose flower2Control2 = poseFactory.of(89.3948, 28.6181, 0);
-    private final Pose flower2Control3 = poseFactory.of(84.2432, 21.9366, 0);
+    private final Pose flower2 = poseFactory.of(92.6183, 12.5356, 280);
+    private final Pose flower2Control1 = poseFactory.of(98.9901, 10.8261, 0);
+    private final Pose flower2Control2 = poseFactory.of(96.8987, 26.8935, 0);
+    private final Pose flower2Control3 = poseFactory.of(85.2747, 20.7623, 0);
     private final Pose tip2 = poseFactory.of(64.9706, 19.3818, 53.2484);
     private final Pose tip2Control1 = poseFactory.of(72.3754, 29.2974, 0);
     private final Pose parkStart = poseFactory.of(64.9706, 19.3818, 55);
     private final Pose park = poseFactory.of(127.0525, 24.0843, 0);
 
-    public Path Start() {
-        return Paths.line(start, start2shoot).constant(start2shoot);
-    }
-
-    public Path toFlower() {
-        return Paths.line(toFlowerStart, toFlower).linear(toFlowerStart, toFlower);
+    public Path shootToFlower() {
+        return Paths.line(start, shootToFlower).linear(start, shootToFlower);
     }
 
     public Path hive2() {
@@ -79,32 +67,37 @@ public class solo2Blue extends OpMode {
         return Paths.line(parkStart, park).linear(parkStart, park);
     }
 
-
     private Command flowerDown() {
         return sequential(
-                instant(() -> flower.setPosition(0.5)),
+                instant(() -> {
+                    robotHardware.flower1.setPosition(0.7);
+                    robotHardware.flower2.setPosition(0.7);
+                }),
                 instant(this::startIntake),
                 waitMs(2000)
         );
     }
     private Command flowerUp() {
         return sequential(
-                waitMs(250),
+                waitMs(50),
                 instant(this::stopShooting),
-                instant(() -> flower.setPosition(0.0))
+                instant(() -> {
+                    robotHardware.flower1.setPosition(0.0);
+                    robotHardware.flower2.setPosition(0.0);
+                })
         );
     }
 
     private Command shoot() {
         return sequential(
                 instant(() -> follower.hold(follower.pose())),
-                instant(() -> shooter.setVelocity(curTargetVelocity)),
+                instant(() -> robotHardware.shooter.setVelocity(curTargetVelocity)),
                 waitMs(1600),
                 instant(() -> {
-                    intake1.setPower(1);
-                    intake2.setPower(1);
+                    robotHardware.intake1.setPower(1);
+                    robotHardware.intake2.setPower(1);
                 }),
-                waitMs(2200),
+                waitMs(2000),
                 instant(this::stopShooting)
         );
     }
@@ -112,9 +105,8 @@ public class solo2Blue extends OpMode {
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                follow(follower, Start()),
                 shoot(),
-                flowerDown().with(follow(follower, toFlower())),
+                flowerDown().with(follow(follower, shootToFlower())),
                 flowerUp().with(follow(follower, hive2())),
                 shoot(),
                 flowerDown().with(follow(follower, flower2())),
@@ -147,26 +139,16 @@ public class solo2Blue extends OpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
-        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
-        intake1 = hardwareMap.get(DcMotor.class, "intake1");
-        intake2 = hardwareMap.get(DcMotor.class, "intake2");
 
-        shooter.setDirection(DcMotorSimple.Direction.FORWARD);
-        intake2.setDirection(DcMotorSimple.Direction.FORWARD);
-        intake1.setDirection(DcMotorSimple.Direction.REVERSE);
-
-        shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(P, 0, 0, F));
-
-        flower = hardwareMap.get(Servo.class, "flower");
+        robotHardware.initHardware(hardwareMap, telemetry);
     }
     public void stopShooting() {
-        intake1.setPower(0);
-        intake2.setPower(0);
-        shooter.setVelocity(0);
+        robotHardware.intake1.setPower(0);
+        robotHardware.intake2.setPower(0);
+        robotHardware.shooter.setVelocity(0);
     }
     public void startIntake() {
-        intake1.setPower(1);
-        intake2.setPower(1);
+        robotHardware.intake1.setPower(1);
+        robotHardware.intake2.setPower(1);
     }
 }

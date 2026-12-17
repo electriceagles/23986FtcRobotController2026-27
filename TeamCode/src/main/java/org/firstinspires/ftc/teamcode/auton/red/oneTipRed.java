@@ -8,6 +8,7 @@ import com.pedropathing.follower.Follower;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.tea.Globals;
+import org.firstinspires.ftc.teamcode.tea.RobotHardware;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
@@ -16,7 +17,6 @@ import static com.pedropathing.api.Paths.*;
 import com.pedropathing.paths.Path;
 
 import com.bylazar.telemetry.PanelsTelemetry;
-import com.bylazar.telemetry.TelemetryManager;
 
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
@@ -35,8 +35,7 @@ import static com.pedropathing.ivy.pedro.PedroCommands.hold;
 @Configurable
 @Autonomous
 public class oneTipRed extends OpMode {
-
-    private TelemetryManager telemetryM;
+    RobotHardware robotHardware = new RobotHardware();
     private DcMotor intake1, intake2;
     private DcMotorEx shooter;
     public static double curTargetVelocity = -1530;
@@ -57,28 +56,27 @@ public class oneTipRed extends OpMode {
         }
 
     private Command shoot() {
-            return sequential(
-                    hold(follower, score),
-                    instant(() -> shooter.setVelocity(curTargetVelocity)),
-                    waitMs(1600),
-                    instant(() -> {
-                        intake1.setPower(1);
-                        intake2.setPower(1);
-                    }),
-                    waitMs(2200),
-                    instant(this::stopShooting)
-            );
+        return sequential(
+                hold(follower, score),
+                instant(() -> robotHardware.shooter.setVelocity(curTargetVelocity)),
+                waitMs(1600),
+                instant(() -> {
+                    robotHardware.intake1.setPower(1);
+                    robotHardware.intake2.setPower(1);
+                }),
+                waitMs(2200),
+                instant(this::stopShooting)
+        );
     }
     private void stopShooting() {
-            intake1.setPower(0);
-            intake2.setPower(0);
-            shooter.setVelocity(0);
-    }
-    private Command autoRoutine() {
+        robotHardware.intake1.setPower(0);
+        robotHardware.intake2.setPower(0);
+        robotHardware.shooter.setVelocity(0);    }
+    private Command autoRoutine(){
         return sequential(
-            follow(follower, score()),
-            shoot(),
-            follow(follower, park())
+                follow(follower, score()),
+                shoot(),
+                follow(follower, park())
         );
     }
 
@@ -90,10 +88,6 @@ public class oneTipRed extends OpMode {
     public void loop(){
         follower.update();
         Scheduler.execute();
-
-        telemetryM.addData("Target Velocity", curTargetVelocity);
-        telemetryM.addData("Actual Velocity", shooter.getVelocity());
-        telemetryM.update(telemetry);
     }
     @Override
     public void stop(){
@@ -103,24 +97,12 @@ public class oneTipRed extends OpMode {
     }
     @Override
     public void init(){
-
-        telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
-
         Scheduler.reset();
 
         follower = Constants.create(hardwareMap);
         follower.setPose(startPose);
         follower.update();
-        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
-        intake1 = hardwareMap.get(DcMotor.class, "intake1");
-        intake2 = hardwareMap.get(DcMotor.class, "intake2");
 
-        shooter.setDirection(DcMotorSimple.Direction.FORWARD);
-        intake2.setDirection(DcMotorSimple.Direction.REVERSE);
-        intake1.setDirection(DcMotorSimple.Direction.REVERSE);
-
-        shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(P, 0, 0, F));
-
+        robotHardware.initHardware(hardwareMap, telemetry);
     }
 }

@@ -19,9 +19,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 public class OdoTurV2 extends OpMode {
 
     RobotHardware robotHardware = new RobotHardware();
-    public Servo gate;
-    public static double open = 1.0;
-    public static double close = 0.0;
+    public static double open = 0.5;
+    public static double close = 0;
 
     public static double curTargetVelocity = -1500;
 
@@ -70,8 +69,6 @@ public class OdoTurV2 extends OpMode {
         robotHardware.turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         robotHardware.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, startX, startY, AngleUnit.DEGREES, startHeading));
-        gate = hardwareMap.get(Servo.class, "gate");
-
         telemetry.addData("Status", "Initialized");
         telemetry.update();
     }
@@ -107,9 +104,17 @@ public class OdoTurV2 extends OpMode {
         }
 
         if (gamepad1.circle) {
-            gate.setPosition(open); // Open
+            robotHardware.flower1.setPosition(open); // Open
+            robotHardware.flower2.setPosition(open);
         } else {
-            gate.setPosition(close); // Close
+            robotHardware.flower1.setPosition(close); // Close
+            robotHardware.flower2.setPosition(close);
+        }
+
+        if (gamepad1.square) {
+            robotHardware.gate.setPosition(0); // Open
+        } else {
+            robotHardware.gate.setPosition(0.5); // Close
         }
 
         // Triangle toggles aiming on and off

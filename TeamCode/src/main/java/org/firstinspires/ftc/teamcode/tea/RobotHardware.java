@@ -11,6 +11,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -24,6 +25,8 @@ public class RobotHardware {
     public DcMotorEx turret;
     public DcMotorEx shooter;
     public DcMotorEx intake1, intake2;
+
+    public Servo flower1, flower2, gate;
 
     public GoBildaPinpointDriver pinpoint;
     public static double P = 132.1200;
@@ -42,8 +45,16 @@ public class RobotHardware {
 
         intake1 = hardwareMap.get(DcMotorEx.class, "intake1");
         intake2 = hardwareMap.get(DcMotorEx.class, "intake2");
-        intake1.setDirection(DcMotorSimple.Direction.FORWARD);
+        intake1.setDirection(DcMotorSimple.Direction.REVERSE);
         intake2.setDirection(DcMotorSimple.Direction.FORWARD);
+
+        flower1 = hardwareMap.get(Servo.class, "flower1");
+        flower2 = hardwareMap.get(Servo.class, "flower2");
+        flower1.setDirection(Servo.Direction.FORWARD);
+        flower2.setDirection(Servo.Direction.REVERSE);
+
+        gate = hardwareMap.get(Servo.class, "gate");
+        gate.setDirection(Servo.Direction.FORWARD);
 
         // Turret: encoder reset here, so the turret MUST be pointing straight forward at INIT
         turret = hardwareMap.get(DcMotorEx.class, "turret");

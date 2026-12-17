@@ -23,14 +23,12 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.tea.Globals;
+import org.firstinspires.ftc.teamcode.tea.RobotHardware;
+
 @Autonomous
 public class Red2ndTip extends OpMode {
-    private DcMotor intake1, intake2;
-    private DcMotorEx shooter;
-    private Servo flower;
+    RobotHardware robotHardware = new RobotHardware();
     public static double curTargetVelocity = -1530;
-    public static double P = 121.25;
-    public static double F = 16.5;
     private Follower follower;
     private final PoseFactory poseFactory = PoseFactory.degrees();
     private final Pose start = poseFactory.of(63, 136, 180);
@@ -53,7 +51,10 @@ public class Red2ndTip extends OpMode {
     }
     private Command flowerDown() {
         return sequential(
-                instant(() -> flower.setPosition(0.5)),
+                instant(() -> {
+                    robotHardware.flower1.setPosition(0.5);
+                    robotHardware.flower2.setPosition(0.5);
+                }),
                 instant(this::startIntake),
                 waitMs(2000)
         );
@@ -62,18 +63,21 @@ public class Red2ndTip extends OpMode {
         return sequential(
                 waitMs(50),
                 instant(this::stopShooting),
-                instant(() -> flower.setPosition(0.0))
+                instant(() -> {
+                    robotHardware.flower1.setPosition(0);
+                    robotHardware.flower2.setPosition(0);
+                })
         );
     }
 
     private Command shoot() {
         return sequential(
                 instant(() -> follower.hold(follower.pose())),
-                instant(() -> shooter.setVelocity(curTargetVelocity)),
+                instant(() -> robotHardware.shooter.setVelocity(curTargetVelocity)),
                 waitMs(1600),
                 instant(() -> {
-                    intake1.setPower(1);
-                    intake2.setPower(1);
+                    robotHardware.intake1.setPower(1);
+                    robotHardware.intake2.setPower(1);
                 }),
                 waitMs(2200),
                 instant(this::stopShooting)
@@ -120,26 +124,16 @@ public class Red2ndTip extends OpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
-        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
-        intake1 = hardwareMap.get(DcMotor.class, "intake1");
-        intake2 = hardwareMap.get(DcMotor.class, "intake2");
 
-        shooter.setDirection(DcMotorSimple.Direction.FORWARD);
-        intake2.setDirection(DcMotorSimple.Direction.FORWARD);
-        intake1.setDirection(DcMotorSimple.Direction.REVERSE);
-
-        shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(P, 0, 0, F));
-
-        flower = hardwareMap.get(Servo.class, "flower");
+        robotHardware.initHardware(hardwareMap, telemetry);
     }
     public void stopShooting() {
-        intake1.setPower(0);
-        intake2.setPower(0);
-        shooter.setVelocity(0);
+        robotHardware.intake1.setPower(0);
+        robotHardware.intake2.setPower(0);
+        robotHardware.shooter.setVelocity(0);
     }
     public void startIntake() {
-        intake1.setPower(1);
-        intake2.setPower(1);
+        robotHardware.intake1.setPower(1);
+        robotHardware.intake2.setPower(1);
     }
 }
