@@ -29,12 +29,13 @@ public class Blue2ndTip extends OpMode {
     public static double curTargetVelocity = -1530;
     private Follower follower;
     private final PoseFactory poseFactory = PoseFactory.degrees();
-    private final Pose start = poseFactory.of(63, 136, 180);
-    private final Pose toFlower = poseFactory.of(57.1323, 135.5645, 180);
-    private final Pose tip2 = poseFactory.of(65, 136, -176.8317);
-    private final Pose parkStart = poseFactory.of(65, 136, 180);
-    private final Pose park = poseFactory.of(11.4436, 118.0458, 180);
-    private final Pose parkControl1 = poseFactory.of(51.1589, 119.2594, 0);
+
+    private final Pose start = poseFactory.of(79.6601, 7.501, 0);
+    private final Pose toFlower = poseFactory.of(83.8988, 7.4493, 0);
+    private final Pose tip2 = poseFactory.of(80.0822, 7.4532, -0.0577);
+    private final Pose parkStart = poseFactory.of(80.0822, 7.4532, 0);
+    private final Pose park = poseFactory.of(128.302, 23.3022, 0);
+    private final Pose parkControl1 = poseFactory.of(84.1094, 22.3742, 0);
 
     public Path toFlower() {
         return Paths.line(start, toFlower).linear(start, toFlower);

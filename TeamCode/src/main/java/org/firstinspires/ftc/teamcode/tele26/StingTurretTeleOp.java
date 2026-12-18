@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.tele26;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -9,6 +10,7 @@ import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.teamcode.helpers.Drawing;
 import org.firstinspires.ftc.teamcode.tea.RobotHardware;
 
 /**
@@ -27,8 +29,8 @@ public class StingTurretTeleOp extends OpMode {
     public static double motorPPR = 1425.1;
     public static double gearRatio = 74.0 / 55.0;
     public static double turStartDeg = 0;
-    public static double turMinDeg = -35, turMaxDeg = 23;
-    public static double turMaxPow = 0.3;
+    public static double turMinDeg = -135, turMaxDeg = 97;
+    public static double turMaxPow = 0.55;
     public static double hiveX = 81.4, hiveY = 88.5;
 
     // Optional reference-style near/far target selection. Coordinates must
@@ -57,8 +59,25 @@ public class StingTurretTeleOp extends OpMode {
                 AngleUnit.DEGREES, startHeading));
         telemetry.addLine("Turret off by default; verify forward zero and limits.");
         telemetry.update();
-    }
 
+        Drawing.init();
+    }
+    private double getHiveAngle() {
+        Pose2D pose = robot.pinpoint.getPosition();
+        double x = pose.getX(DistanceUnit.INCH);
+        double y = pose.getY(DistanceUnit.INCH);
+        double heading = pose.getHeading(AngleUnit.DEGREES);
+        double dx = hiveX - x;
+        double dy = hiveY - y;
+        double angle = Math.toDegrees(Math.atan2(dy, dx))-heading;
+
+        telemetry.addData("Pose", "%.1f, %.1f, %.1f",
+                x, y, Math.toDegrees(heading));
+        telemetry.addData("Requested angle", "%.2f", wrap(angle));
+
+        // An undefined direction must not command turret movement.
+        return angle;
+    }
     @Override
     public void loop() {
         robot.pinpoint.update();
@@ -82,43 +101,12 @@ public class StingTurretTeleOp extends OpMode {
             gx = blueAlliance ? (far ? blueFarX : blueCloseX) : (far ? redFarX : redCloseX);
             gy = blueAlliance ? (far ? blueFarY : blueCloseY) : (far ? redFarY : redCloseY);
         }
-        double ticksPerDegree = motorPPR * gearRatio / 360.0;
-        double current = turStartDeg + robot.turret.getCurrentPosition() / ticksPerDegree;
-        double dx = gx - x, dy = gy - y;
-        double desired = Math.toDegrees(Math.atan2(dy, dx) - heading);
-        boolean valid = Double.isFinite(desired) && Double.isFinite(ticksPerDegree)
-                && ticksPerDegree > 0 && Double.isFinite(turStartDeg)
-                && Double.isFinite(turMinDeg) && Double.isFinite(turMaxDeg)
-                && turMinDeg >= -35 && turMaxDeg <= 23 && turMinDeg <= turMaxDeg
-                && Double.isFinite(turMaxPow) && Math.hypot(dx, dy) > 0.01;
-        double target = valid ? safeAngle(desired, current) : current;
-        int targetTicks = robot.turret.getCurrentPosition();
-        if (valid) {
-            int minTicks = (int) Math.ceil((turMinDeg - turStartDeg) * ticksPerDegree);
-            int maxTicks = (int) Math.floor((turMaxDeg - turStartDeg) * ticksPerDegree);
-            if (minTicks <= maxTicks) {
-                targetTicks = Range.clip((int) Math.round((target - turStartDeg) * ticksPerDegree),
-                        minTicks, maxTicks);
-            } else valid = false;
-        }
-
-        if (aiming && valid) {
-            robot.turret.setTargetPosition(targetTicks);
-            robot.turret.setPower(Range.clip(turMaxPow, 0, 0.8));
-        } else {
-            robot.turret.setPower(0);
-        }
-
-        telemetry.addData("Aiming", aiming);
-        telemetry.addData("Valid target", valid);
-        telemetry.addData("Pose", "%.1f, %.1f, %.1f", x, y, Math.toDegrees(heading));
-        telemetry.addData("Goal", "%.1f, %.1f", gx, gy);
-        telemetry.addData("Requested angle", "%.2f", wrap(desired));
-        telemetry.addData("Limited target", "%.2f", target);
-        telemetry.addData("Current angle", "%.2f", current);
-        telemetry.addData("Target ticks", targetTicks);
+        telemetry.addData("TargetAngle", getHiveAngle());
         telemetry.addData("Current ticks", robot.turret.getCurrentPosition());
         telemetry.update();
+        Pose2D p = robot.pinpoint.getPosition();
+        Drawing.drawRobot(new Pose(p.getX(DistanceUnit.INCH),p.getY(DistanceUnit.INCH),p.getHeading(AngleUnit.RADIANS)));
+        Drawing.update();
     }
 
     private static double wrap(double angle) {

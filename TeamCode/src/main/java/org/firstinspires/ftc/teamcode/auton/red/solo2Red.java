@@ -32,7 +32,7 @@ public class solo2Red extends OpMode {
     private final Pose flower = poseFactory.of(12.4911, 46.7212, 180);
     private final Pose hive2Start = poseFactory.of(12.4911, 46.7212, 180);
     private final Pose hive2 = poseFactory.of(33.553, 120.8758, 305);
-    private final Pose flower2Start = poseFactory.of(33.553, 120.8758, 313);
+    private final Pose flower2Start = poseFactory.of(33.553, 120.8758, 305);
     private final Pose flower2 = poseFactory.of(48.1509, 128.4872, 90);
     private final Pose flower2Control1 = poseFactory.of(48.7846, 120.4325, 0);
     private final Pose tip2 = poseFactory.of(79.4232, 121.7402, -128.4808);

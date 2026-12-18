@@ -30,10 +30,12 @@ public class Red1stAnd3rd extends OpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(56, 8, 90);
-    private final Pose shootToIntake = poseFactory.of(7.7702, 9.4771, 270);
+    private final Pose shootToIntake = poseFactory.of(9.4049, 9.4326, 270);
     private final Pose shootToIntakeControl1 = poseFactory.of(30.1022, 55.5484, 0);
     private final Pose shootToIntakeControl2 = poseFactory.of(4.4532, 12.2752, 0);
-    private final Pose intakeToShoot = poseFactory.of(55.911, 8.0474, 178.2989);
+    private final Pose intakeToShoot = poseFactory.of(55.5355, 9.1747, 89.5634);
+    private final Pose intakeToShootControl1 = poseFactory.of(9.8649, 44.0822, 0);
+    private final Pose intakeToShootControl2 = poseFactory.of(55.7145, 32.664, 0);
     private final Pose shoot2Flower = poseFactory.of(12.9439, 45.7778, 179.3301);
     private final Pose shoot2FlowerControl1 = poseFactory.of(38.4106, 45.48, 0);
     private final Pose flower2Shoot = poseFactory.of(55.9119, 9.0319, 90.2389);
@@ -47,7 +49,7 @@ public class Red1stAnd3rd extends OpMode {
     }
 
     public Path intakeToShoot() {
-        return Paths.line(shootToIntake, intakeToShoot).reverseTangent();
+        return Paths.curve(shootToIntake, intakeToShootControl1, intakeToShootControl2, intakeToShoot).reverseTangent();
     }
 
     public Path shoot2Flower() {
