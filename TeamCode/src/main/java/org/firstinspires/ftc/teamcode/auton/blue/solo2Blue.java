@@ -67,8 +67,8 @@ public class solo2Blue extends OpMode {
     private Command flowerDown() {
         return sequential(
                 instant(() -> {
-                    robotHardware.flower1.setPosition(0.7);
-                    robotHardware.flower2.setPosition(0.7);
+                    robotHardware.flower1.setPosition(0.6);
+                    robotHardware.flower2.setPosition(0.6);
                 }),
                 instant(this::startIntake),
                 waitMs(2000)
