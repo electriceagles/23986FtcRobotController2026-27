@@ -36,15 +36,14 @@ public class solo2Blue extends OpMode {
     private final Pose start = poseFactory.of(84, 130.9893, 270);
     private final Pose shootToFlower = poseFactory.of(128.8727, 94.2473, 0);
     private final Pose hive2Start = poseFactory.of(128.8727, 94.2473, 0);
-    private final Pose hive2 = poseFactory.of(105.1581, 21.103, 125);
-    private final Pose flower2Start = poseFactory.of(105.1581, 21.103, 115);
-    private final Pose flower2 = poseFactory.of(89.6102, 10.0257, 280);
-    private final Pose flower2Control1 = poseFactory.of(88.9879, 24.4999, 0);
-    private final Pose tip2 = poseFactory.of(66.8691, 17.811, 54.0344);
+    private final Pose hive2 = poseFactory.of(103.594, 19.801, 115);
+    private final Pose flower2Start = poseFactory.of(103.594, 19.801, 115);
+    private final Pose flower2 = poseFactory.of(92.5242, 11.1026, 280);
+    private final Pose flower2Control1 = poseFactory.of(89.8213, 21.0382, 0);
+    private final Pose tip2 = poseFactory.of(70.5282, 18.5242, 60.6677);
     private final Pose tip2Control1 = poseFactory.of(81.3115, 37.7144, 0);
-    private final Pose parkStart = poseFactory.of(66.8691, 17.811, 55);
+    private final Pose parkStart = poseFactory.of(70.5282, 18.5242, 55);
     private final Pose park = poseFactory.of(127.0525, 24.0843, 0);
-
     public Path shootToFlower() {
         return Paths.line(start, shootToFlower).linear(start, shootToFlower);
     }
