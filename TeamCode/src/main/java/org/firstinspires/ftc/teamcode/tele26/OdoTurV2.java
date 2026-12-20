@@ -62,13 +62,6 @@ public class OdoTurV2 extends OpMode {
     @Override
     public void init() {
         robotHardware.initHardware(hardwareMap, telemetry);
-        // Do not inherit an encoder mode from a previous OpMode or coast on release.
-        robotHardware.intake1.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        robotHardware.intake2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        robotHardware.intake1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        robotHardware.intake2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        robotHardware.intake1.setPower(0);
-        robotHardware.intake2.setPower(0);
         robotHardware.turret.setDirection(DcMotorSimple.Direction.FORWARD);
 
         robotHardware.turret.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
