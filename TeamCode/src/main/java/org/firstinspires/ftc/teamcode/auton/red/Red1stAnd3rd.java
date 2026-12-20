@@ -66,8 +66,8 @@ public class Red1stAnd3rd extends OpMode {
     private Command flowerDown() {
         return sequential(
                 instant(() -> {
-                    robotHardware.flower1.setPosition(0.4);
-                    robotHardware.flower2.setPosition(0.4);
+                    robotHardware.flower1.setPosition(0.515);
+                    robotHardware.flower2.setPosition(0.515);
                 }),
                 instant(this::startIntake)
         );
@@ -77,8 +77,8 @@ public class Red1stAnd3rd extends OpMode {
                 waitMs(50),
                 instant(this::stopShooting),
                 instant(() -> {
-                    robotHardware.flower1.setPosition(0.0);
-                    robotHardware.flower2.setPosition(0.0);
+                    robotHardware.flower1.setPosition(0.15);
+                    robotHardware.flower2.setPosition(0.15);
                 })
         );
     }
