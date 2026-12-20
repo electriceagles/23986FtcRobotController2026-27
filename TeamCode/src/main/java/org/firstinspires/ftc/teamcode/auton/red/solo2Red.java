@@ -31,13 +31,13 @@ public class solo2Red extends OpMode {
     private final Pose start = poseFactory.of(56, 8, 90);
     private final Pose flower = poseFactory.of(12.4911, 46.7212, 180);
     private final Pose hive2Start = poseFactory.of(12.4911, 46.7212, 180);
-    private final Pose hive2 = poseFactory.of(33.553, 120.8758, 305);
-    private final Pose flower2Start = poseFactory.of(33.553, 120.8758, 305);
-    private final Pose flower2 = poseFactory.of(48.1509, 128.4872, 90);
-    private final Pose flower2Control1 = poseFactory.of(48.7846, 120.4325, 0);
-    private final Pose tip2 = poseFactory.of(79.4232, 121.7402, -128.4808);
+    private final Pose hive2 = poseFactory.of(33.553, 120.8758, 313);
+    private final Pose flower2Start = poseFactory.of(33.553, 120.8758, 313);
+    private final Pose flower2 = poseFactory.of(46.5515, 129.7615, 90);
+    private final Pose flower2Control1 = poseFactory.of(46.4115, 111.5787, 0);
+    private final Pose tip2 = poseFactory.of(75.9329, 121.7528, -122.661);
     private final Pose tip2Control1 = poseFactory.of(61.3498, 99.0032, 0);
-    private final Pose park = poseFactory.of(12.5155, 114.8738, -174.1406);
+    private final Pose park = poseFactory.of(12.5155, 114.8738, -173.8093);
 
     public Path flower() {
         return Paths.line(start, flower).linear(start, flower);
