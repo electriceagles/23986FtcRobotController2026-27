@@ -32,7 +32,7 @@ public class solo2Red extends OpMode {
     private final Pose flower = poseFactory.of(12.4911, 46.7212, 180);
     private final Pose hive2Start = poseFactory.of(12.4911, 46.7212, 180);
     private final Pose hive2 = poseFactory.of(33.553, 120.8758, 305);
-    private final Pose flower2Start = poseFactory.of(33.553, 120.8758, 313);
+    private final Pose flower2Start = poseFactory.of(33.553, 120.8758, 305);
     private final Pose flower2 = poseFactory.of(48.1509, 128.4872, 90);
     private final Pose flower2Control1 = poseFactory.of(48.7846, 120.4325, 0);
     private final Pose tip2 = poseFactory.of(79.4232, 121.7402, -128.4808);
@@ -60,11 +60,10 @@ public class solo2Red extends OpMode {
     private Command flowerDown() {
         return sequential(
                 instant(() -> {
-                    robotHardware.flower1.setPosition(0.5);
-                    robotHardware.flower2.setPosition(0.5);
+                    robotHardware.flower1.setPosition(0.515);
+                    robotHardware.flower2.setPosition(0.515);
                 }),
-                instant(this::startIntake),
-                waitMs(2000)
+                instant(this::startIntake)
         );
     }
     private Command flowerUp() {
@@ -72,8 +71,8 @@ public class solo2Red extends OpMode {
                 waitMs(50),
                 instant(this::stopShooting),
                 instant(() -> {
-                    robotHardware.flower1.setPosition(0.0);
-                    robotHardware.flower2.setPosition(0.0);
+                    robotHardware.flower1.setPosition(0.15);
+                    robotHardware.flower2.setPosition(0.15);
                 })
         );
     }
@@ -97,9 +96,11 @@ public class solo2Red extends OpMode {
         return sequential(
                 shoot(),
                 flowerDown().with(follow(follower, flower())),
+                waitMs(2000),
                 flowerUp().with(follow(follower, hive2())),
                 shoot(),
                 flowerDown().with(follow(follower, flower2())),
+                waitMs(2000),
                 flowerUp().with(follow(follower, tip2())),
                 shoot(),
                 follow(follower, park())

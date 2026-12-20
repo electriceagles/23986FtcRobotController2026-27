@@ -38,13 +38,11 @@ public class solo2Blue extends OpMode {
     private final Pose hive2Start = poseFactory.of(128.8727, 94.2473, 0);
     private final Pose hive2 = poseFactory.of(105.1581, 21.103, 125);
     private final Pose flower2Start = poseFactory.of(105.1581, 21.103, 115);
-    private final Pose flower2 = poseFactory.of(92.6183, 12.5356, 280);
-    private final Pose flower2Control1 = poseFactory.of(98.9901, 10.8261, 0);
-    private final Pose flower2Control2 = poseFactory.of(96.8987, 26.8935, 0);
-    private final Pose flower2Control3 = poseFactory.of(85.2747, 20.7623, 0);
-    private final Pose tip2 = poseFactory.of(64.9706, 19.3818, 53.2484);
-    private final Pose tip2Control1 = poseFactory.of(72.3754, 29.2974, 0);
-    private final Pose parkStart = poseFactory.of(64.9706, 19.3818, 55);
+    private final Pose flower2 = poseFactory.of(89.6102, 10.0257, 280);
+    private final Pose flower2Control1 = poseFactory.of(88.9879, 24.4999, 0);
+    private final Pose tip2 = poseFactory.of(66.8691, 17.811, 54.0344);
+    private final Pose tip2Control1 = poseFactory.of(81.3115, 37.7144, 0);
+    private final Pose parkStart = poseFactory.of(66.8691, 17.811, 55);
     private final Pose park = poseFactory.of(127.0525, 24.0843, 0);
 
     public Path shootToFlower() {
@@ -56,7 +54,7 @@ public class solo2Blue extends OpMode {
     }
 
     public Path flower2() {
-        return Paths.curve(flower2Start, flower2Control1, flower2Control2, flower2Control3, flower2).linear(flower2Start, flower2);
+        return Paths.curve(flower2Start, flower2Control1, flower2).linear(flower2Start, flower2);
     }
 
     public Path tip2() {
@@ -66,15 +64,13 @@ public class solo2Blue extends OpMode {
     public Path park() {
         return Paths.line(parkStart, park).linear(parkStart, park);
     }
-
     private Command flowerDown() {
         return sequential(
                 instant(() -> {
-                    robotHardware.flower1.setPosition(0.7);
-                    robotHardware.flower2.setPosition(0.7);
+                    robotHardware.flower1.setPosition(0.515);
+                    robotHardware.flower2.setPosition(0.515);
                 }),
-                instant(this::startIntake),
-                waitMs(2000)
+                instant(this::startIntake)
         );
     }
     private Command flowerUp() {
@@ -82,8 +78,8 @@ public class solo2Blue extends OpMode {
                 waitMs(50),
                 instant(this::stopShooting),
                 instant(() -> {
-                    robotHardware.flower1.setPosition(0.0);
-                    robotHardware.flower2.setPosition(0.0);
+                    robotHardware.flower1.setPosition(0.15);
+                    robotHardware.flower2.setPosition(0.15);
                 })
         );
     }
@@ -107,9 +103,11 @@ public class solo2Blue extends OpMode {
         return sequential(
                 shoot(),
                 flowerDown().with(follow(follower, shootToFlower())),
+                waitMs(2000),
                 flowerUp().with(follow(follower, hive2())),
                 shoot(),
                 flowerDown().with(follow(follower, flower2())),
+                waitMs(2000),
                 flowerUp().with(follow(follower, tip2())),
                 shoot(),
                 follow(follower, park())

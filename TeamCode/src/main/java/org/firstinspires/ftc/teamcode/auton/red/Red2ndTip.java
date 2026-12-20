@@ -52,11 +52,10 @@ public class Red2ndTip extends OpMode {
     private Command flowerDown() {
         return sequential(
                 instant(() -> {
-                    robotHardware.flower1.setPosition(0.5);
-                    robotHardware.flower2.setPosition(0.5);
+                    robotHardware.flower1.setPosition(0.515);
+                    robotHardware.flower2.setPosition(0.515);
                 }),
-                instant(this::startIntake),
-                waitMs(2000)
+                instant(this::startIntake)
         );
     }
     private Command flowerUp() {
@@ -64,8 +63,8 @@ public class Red2ndTip extends OpMode {
                 waitMs(50),
                 instant(this::stopShooting),
                 instant(() -> {
-                    robotHardware.flower1.setPosition(0);
-                    robotHardware.flower2.setPosition(0);
+                    robotHardware.flower1.setPosition(0.15);
+                    robotHardware.flower2.setPosition(0.15);
                 })
         );
     }
@@ -86,7 +85,7 @@ public class Red2ndTip extends OpMode {
     private Command hold() {
         return sequential(
                 //ToDo: Ask alliance partner how long their 1st tip takes. Change waitMs value accordingly. 8000 is a placeholder
-                instant(() -> waitMs(8000))
+                waitMs(8000)
         );
     }
 
@@ -96,6 +95,7 @@ public class Red2ndTip extends OpMode {
             hold(),
             shoot(),
             flowerDown().with(follow(follower, toFlower())),
+            waitMs(2000),
             follow(follower, tip2()).with(flowerUp()),
             shoot(),
             follow(follower, park())

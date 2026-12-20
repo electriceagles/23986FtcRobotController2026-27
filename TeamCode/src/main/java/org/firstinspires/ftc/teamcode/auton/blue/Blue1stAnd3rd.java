@@ -32,15 +32,15 @@ public class Blue1stAnd3rd extends OpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(86.3105, 132.498, 90);
-    private final Pose toGarden = poseFactory.of(133.2518, 131.7759, 83.7046);
-    private final Pose toGardenControl1 = poseFactory.of(98.2555, 106.5292, 0);
-    private final Pose toGardenControl2 = poseFactory.of(131.3537, 114.5709, 0);
+    private final Pose toGarden = poseFactory.of(133.1997, 132.3732, 98.918);
+    private final Pose toGardenControl1 = poseFactory.of(86.7203, 103.6068, 0);
+    private final Pose toGardenControl2 = poseFactory.of(136.5434, 111.0647, 0);
     private final Pose shot2 = poseFactory.of(87.0272, 132.5151, -89.4021);
     private final Pose shot2Control1 = poseFactory.of(130.988, 102.2096, 0);
     private final Pose shot2Control2 = poseFactory.of(87.3135, 105.0802, 0);
     private final Pose toFlowerStart = poseFactory.of(87.0272, 132.5151, 270);
-    private final Pose toFlower = poseFactory.of(128.699, 95.7022, 0);
-    private final Pose tip3Start = poseFactory.of(128.699, 95.7022, 0);
+    private final Pose toFlower = poseFactory.of(128.6242, 94.7051, 0);
+    private final Pose tip3Start = poseFactory.of(128.6242, 94.7051, 0);
     private final Pose tip3 = poseFactory.of(86.8489, 132.641, 270);
     private final Pose park = poseFactory.of(132.8058, 44.9109, -62.3525);
 
@@ -66,11 +66,10 @@ public class Blue1stAnd3rd extends OpMode {
     private Command flowerDown() {
         return sequential(
                 instant(() -> {
-                    robotHardware.flower1.setPosition(0.5);
-                    robotHardware.flower2.setPosition(0.5);
+                    robotHardware.flower1.setPosition(0.515);
+                    robotHardware.flower2.setPosition(0.515);
                 }),
-                instant(this::startIntake),
-                waitMs(2000)
+                instant(this::startIntake)
         );
     }
     private Command flowerUp() {
@@ -78,8 +77,8 @@ public class Blue1stAnd3rd extends OpMode {
                 waitMs(50),
                 instant(this::stopShooting),
                 instant(() -> {
-                    robotHardware.flower1.setPosition(0.0);
-                    robotHardware.flower2.setPosition(0.0);
+                    robotHardware.flower1.setPosition(0.15);
+                    robotHardware.flower2.setPosition(0.15);
                 })
         );
     }
@@ -101,17 +100,19 @@ public class Blue1stAnd3rd extends OpMode {
     private Command hold() {
         return sequential(
                 //ToDo: Ask alliance partner how long their 2nd tip takes. Change waitMs value accordingly. 1000 is a placeholder
-                instant(() -> waitMs(1000))
+                waitMs(1000)
         );
     }
     public Command autoRoutine() {
         return sequential(
                 shoot(),
                 flowerDown().with(follow(follower, toGarden())),
+                waitMs(2000),
                 follow(follower, shot2()).with(flowerUp()),
                 hold(),
                 shoot(),
                 flowerDown().with(follow(follower, toFlower())),
+                waitMs(2000),
                 follow(follower, tip3()).with(flowerUp()),
                 shoot(),
                 follow(follower, park())

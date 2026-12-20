@@ -16,14 +16,10 @@ import com.pedropathing.math.Pose;
 import static com.pedropathing.api.Paths.*;
 import com.pedropathing.paths.Path;
 
-import com.bylazar.telemetry.PanelsTelemetry;
-
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.instant;
@@ -36,11 +32,8 @@ import static com.pedropathing.ivy.pedro.PedroCommands.hold;
 @Autonomous
 public class oneTipRed extends OpMode {
     RobotHardware robotHardware = new RobotHardware();
-    private DcMotor intake1, intake2;
-    private DcMotorEx shooter;
+
     public static double curTargetVelocity = -1530;
-    public static double P = 121.25;
-    public static double F = 16.5;
     private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
