@@ -63,8 +63,7 @@ public class solo2Red extends OpMode {
                     robotHardware.flower1.setPosition(0.4);
                     robotHardware.flower2.setPosition(0.4);
                 }),
-                instant(this::startIntake),
-                waitMs(2000)
+                instant(this::startIntake)
         );
     }
     private Command flowerUp() {
@@ -97,9 +96,11 @@ public class solo2Red extends OpMode {
         return sequential(
                 shoot(),
                 flowerDown().with(follow(follower, flower())),
+                waitMs(2000),
                 flowerUp().with(follow(follower, hive2())),
                 shoot(),
                 flowerDown().with(follow(follower, flower2())),
+                waitMs(2000),
                 flowerUp().with(follow(follower, tip2())),
                 shoot(),
                 follow(follower, park())
