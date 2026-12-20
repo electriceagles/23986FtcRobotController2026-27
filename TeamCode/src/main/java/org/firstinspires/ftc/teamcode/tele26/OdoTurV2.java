@@ -15,7 +15,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 @Configurable
-@TeleOp(name = "Tauha odor", group = "TeleOp")
+@TeleOp(name = "TELEOP BLUE", group = "TeleOp")
 public class OdoTurV2 extends OpMode {
 
     RobotHardware robotHardware = new RobotHardware();
@@ -86,6 +86,13 @@ public class OdoTurV2 extends OpMode {
                 -gamepad1.left_stick_y, gamepad1.left_stick_x,
                 gamepad1.right_stick_x * 0.8, powerMult);
 
+        //reset position/relocalize
+
+        if (gamepad1.cross){
+            robotHardware.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 70, 70, AngleUnit.DEGREES, 90));
+        }
+
+        // Hold bumper to outtake; hold trigger to intake. Release both to stop.
         if (gamepad1.left_bumper) {
             robotHardware.intake1.setPower(1);
             robotHardware.intake2.setPower(1);
@@ -206,6 +213,12 @@ public class OdoTurV2 extends OpMode {
         telemetry.addData("Error (deg)", "%.2f", error);
         telemetry.addData("PID vals", "%.3f", pidVals);
         telemetry.update();
+    }
+
+    @Override
+    public void stop() {
+        robotHardware.intake1.setPower(0);
+        robotHardware.intake2.setPower(0);
     }
 
     private double runPid(double error) {

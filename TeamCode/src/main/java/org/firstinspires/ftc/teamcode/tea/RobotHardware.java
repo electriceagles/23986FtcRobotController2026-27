@@ -47,6 +47,13 @@ public class RobotHardware {
         intake2 = hardwareMap.get(DcMotorEx.class, "intake2");
         intake1.setDirection(DcMotorSimple.Direction.REVERSE);
         intake2.setDirection(DcMotorSimple.Direction.FORWARD);
+        // Do not inherit an encoder mode from a previous OpMode or coast on release.
+        intake1.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        intake2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        intake1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        intake2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        intake1.setPower(0);
+        intake2.setPower(0);
 
         flower1 = hardwareMap.get(Servo.class, "flower1");
         flower2 = hardwareMap.get(Servo.class, "flower2");
