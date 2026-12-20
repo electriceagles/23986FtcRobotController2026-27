@@ -110,7 +110,7 @@ public class OdoTurV2 extends OpMode {
             robotHardware.shooter.setVelocity(0);
         }
 
-        if (gamepad1.circle) {
+        if (gamepad2.circle) {
             robotHardware.flower1.setPosition(open); // Open
             robotHardware.flower2.setPosition(open);
         } else {
