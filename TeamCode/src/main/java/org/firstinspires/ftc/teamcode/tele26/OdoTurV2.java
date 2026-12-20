@@ -62,6 +62,13 @@ public class OdoTurV2 extends OpMode {
     @Override
     public void init() {
         robotHardware.initHardware(hardwareMap, telemetry);
+        // Do not inherit an encoder mode from a previous OpMode or coast on release.
+        robotHardware.intake1.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        robotHardware.intake2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        robotHardware.intake1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        robotHardware.intake2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        robotHardware.intake1.setPower(0);
+        robotHardware.intake2.setPower(0);
         robotHardware.turret.setDirection(DcMotorSimple.Direction.FORWARD);
 
         robotHardware.turret.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
@@ -92,6 +99,7 @@ public class OdoTurV2 extends OpMode {
             robotHardware.pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 70, 70, AngleUnit.DEGREES, 90));
         }
 
+        // Hold bumper to outtake; hold trigger to intake. Release both to stop.
         if (gamepad1.left_bumper) {
             robotHardware.intake1.setPower(1);
             robotHardware.intake2.setPower(1);
@@ -212,6 +220,12 @@ public class OdoTurV2 extends OpMode {
         telemetry.addData("Error (deg)", "%.2f", error);
         telemetry.addData("PID vals", "%.3f", pidVals);
         telemetry.update();
+    }
+
+    @Override
+    public void stop() {
+        robotHardware.intake1.setPower(0);
+        robotHardware.intake2.setPower(0);
     }
 
     private double runPid(double error) {
