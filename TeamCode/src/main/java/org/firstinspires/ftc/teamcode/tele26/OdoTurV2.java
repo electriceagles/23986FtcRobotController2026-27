@@ -19,8 +19,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 public class OdoTurV2 extends OpMode {
 
     RobotHardware robotHardware = new RobotHardware();
-    public static double open = 0.4;
-    public static double close = 0;
+    public static double open = 0.515;
+    public static double close = 0.15;
 
     public static double curTargetVelocity = -1500;
 
