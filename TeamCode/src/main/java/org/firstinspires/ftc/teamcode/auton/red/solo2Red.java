@@ -29,11 +29,11 @@ public class solo2Red extends OpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(56, 8, 90);
-    private final Pose flower = poseFactory.of(12.4911, 46.7212, 180);
-    private final Pose hive2Start = poseFactory.of(12.4911, 46.7212, 180);
+    private final Pose flower = poseFactory.of(9.9349, 46.6111, 180);
+    private final Pose hive2Start = poseFactory.of(9.9349, 46.6111, 180);
     private final Pose hive2 = poseFactory.of(33.553, 120.8758, 313);
     private final Pose flower2Start = poseFactory.of(33.553, 120.8758, 313);
-    private final Pose flower2 = poseFactory.of(46.5515, 129.7615, 90);
+    private final Pose flower2 = poseFactory.of(45.3872, 129.7338, 90);
     private final Pose flower2Control1 = poseFactory.of(46.4115, 111.5787, 0);
     private final Pose tip2 = poseFactory.of(75.9329, 121.7528, -122.661);
     private final Pose tip2Control1 = poseFactory.of(61.3498, 99.0032, 0);
@@ -96,11 +96,11 @@ public class solo2Red extends OpMode {
         return sequential(
                 shoot(),
                 flowerDown().with(follow(follower, flower())),
-                waitMs(2000),
+                waitMs(3000),
                 flowerUp().with(follow(follower, hive2())),
                 shoot(),
                 flowerDown().with(follow(follower, flower2())),
-                waitMs(2000),
+                waitMs(3000),
                 flowerUp().with(follow(follower, tip2())),
                 shoot(),
                 follow(follower, park())

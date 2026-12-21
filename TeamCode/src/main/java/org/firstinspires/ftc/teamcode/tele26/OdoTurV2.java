@@ -20,7 +20,7 @@ public class OdoTurV2 extends OpMode {
 
     RobotHardware robotHardware = new RobotHardware();
     public static double open = 0.515;
-    public static double close = 0.15;
+    public static double close = 0.125;
 
     public static double curTargetVelocity = -1500;
 
@@ -30,8 +30,8 @@ public class OdoTurV2 extends OpMode {
     public static double hiveX = 85;
     public static double hiveY = 70;
 
-    public static double startX = 8.5;
-    public static double startY = 8.3;
+    public static double startX = 134;
+    public static double startY = 6;
     public static double startHeading = 90;
 
     // Turret PID
@@ -110,14 +110,14 @@ public class OdoTurV2 extends OpMode {
             robotHardware.shooter.setVelocity(0);
         }
 
-        if (gamepad2.circle) {
+        /*if (gamepad2.circle) {
             robotHardware.flower1.setPosition(open); // Open
             robotHardware.flower2.setPosition(open);
         } else {
             robotHardware.flower1.setPosition(close); // Close
             robotHardware.flower2.setPosition(close);
         }
-
+*/
         if (gamepad1.square) {
             robotHardware.gate.setPosition(0); // Open
         } else {

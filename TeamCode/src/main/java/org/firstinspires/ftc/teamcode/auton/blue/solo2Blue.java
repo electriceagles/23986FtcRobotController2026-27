@@ -34,8 +34,8 @@ public class solo2Blue extends OpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(84, 130.9893, 270);
-    private final Pose shootToFlower = poseFactory.of(128.8727, 94.2473, 0);
-    private final Pose hive2Start = poseFactory.of(128.8727, 94.2473, 0);
+    private final Pose shootToFlower = poseFactory.of(131.0996, 94.1222, 0);
+    private final Pose hive2Start = poseFactory.of(131.0996, 94.1222, 0);
     private final Pose hive2 = poseFactory.of(103.594, 19.801, 115);
     private final Pose flower2Start = poseFactory.of(103.594, 19.801, 115);
     private final Pose flower2 = poseFactory.of(92.5242, 11.1026, 280);

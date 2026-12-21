@@ -19,8 +19,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 public class OdoTurV2R extends OpMode {
 
     RobotHardware robotHardware = new RobotHardware();
-    public static double open = 0.5;
-    public static double close = 0;
+    public static double open = 0.515;
+    public static double close = 0.165;
 
     public static double curTargetVelocity = -1500;
 
@@ -109,14 +109,14 @@ public class OdoTurV2R extends OpMode {
             robotHardware.shooter.setVelocity(0);
         }
 
-        if (gamepad2.circle) {
+        /* if (gamepad2.circle) {
             robotHardware.flower1.setPosition(open); // Open
             robotHardware.flower2.setPosition(open);
         } else {
             robotHardware.flower1.setPosition(close); // Close
             robotHardware.flower2.setPosition(close);
         }
-
+*/
         if (gamepad1.square) {
             robotHardware.gate.setPosition(0); // Open
         } else {
