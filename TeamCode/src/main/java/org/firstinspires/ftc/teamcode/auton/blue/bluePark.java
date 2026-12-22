@@ -15,6 +15,8 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.tea.Globals;
+
 @Autonomous
 public class bluePark extends OpMode{
     private Follower follower;
@@ -51,6 +53,7 @@ public class bluePark extends OpMode{
     @Override
     public void stop() {
         Scheduler.reset();
+        Globals.autonEndPose = follower.pose();
     }
 
 }
