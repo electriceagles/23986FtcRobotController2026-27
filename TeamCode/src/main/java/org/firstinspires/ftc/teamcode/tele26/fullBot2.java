@@ -1,13 +1,10 @@
 package org.firstinspires.ftc.teamcode.tele26;
 
 import com.bylazar.configurables.annotations.Configurable;
-import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.teamcode.tea.RobotHardware;
@@ -26,8 +23,6 @@ public class fullBot2 extends OpMode {
 
     double powerMult = 0.9;
 
-
-
     // Hive position in the same frame as the Pinpoint pose (inches)
     public static double hiveX = 81.4;
     public static double hiveY = 88.5;
@@ -39,10 +34,8 @@ public class fullBot2 extends OpMode {
     // Turret angle (deg) when the encoder is reset in init(). 0 = pointing straight forward.
     public static double turStartDeg = 0.0;
 
-
     public static double turMinDeg = -35;   // clockwise limit
     public static double turMaxDeg = 23;   // counterclockwise limit
-
 
     public static double kP = 0;
     public static double kD = 0;

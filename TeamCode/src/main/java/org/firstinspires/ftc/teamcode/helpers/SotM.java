@@ -33,10 +33,7 @@ public final class SotM {
         return new Aim(rangeInches, turretAngleDeg);
     }
 
-    public static Aim aimWhileMoving(Pose robotPose,
-                                     double fieldVx, double fieldVy,
-                                     double targetX, double targetY,
-                                     ShotTable table) {
+    public static Aim aimWhileMoving(Pose robotPose, double fieldVx, double fieldVy, double targetX, double targetY, ShotTable table) {
         Aim stationaryAim = aimAt(robotPose, targetX, targetY);
         if (stationaryAim == null) {
             return null;

@@ -10,8 +10,7 @@ public final class ShotTable {
         public final double hoodPosition;
         public final double flightSeconds;
 
-        private Shot(double curTargetVelocity, double hoodPosition,
-                     double flightSeconds) {
+        private Shot(double curTargetVelocity, double hoodPosition, double flightSeconds) {
             this.curTargetVelocity = curTargetVelocity;
             this.hoodPosition = hoodPosition;
             this.flightSeconds = flightSeconds;

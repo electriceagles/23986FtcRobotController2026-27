@@ -15,27 +15,32 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.tea.Globals;
-import org.firstinspires.ftc.teamcode.tea.RobotHardware;
 
 @Autonomous
 public class Red1stAnd3rd extends OpMode {
-    RobotHardware robotHardware = new RobotHardware();
-
+    private DcMotor intake1, intake2;
+    private DcMotorEx shooter;
+    private Servo flower;
     public static double curTargetVelocity = -1530;
+    public static double P = 121.25;
+    public static double F = 16.5;
     private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(56, 8, 90);
-    private final Pose shootToIntake = poseFactory.of(9.4049, 9.4326, 270);
+    private final Pose shootToIntake = poseFactory.of(7.7702, 9.4771, 270);
     private final Pose shootToIntakeControl1 = poseFactory.of(30.1022, 55.5484, 0);
     private final Pose shootToIntakeControl2 = poseFactory.of(4.4532, 12.2752, 0);
-    private final Pose intakeToShoot = poseFactory.of(55.5355, 9.1747, 89.5634);
-    private final Pose intakeToShootControl1 = poseFactory.of(9.8649, 44.0822, 0);
-    private final Pose intakeToShootControl2 = poseFactory.of(55.7145, 32.664, 0);
+    private final Pose intakeToShoot = poseFactory.of(55.911, 8.0474, 178.2989);
     private final Pose shoot2Flower = poseFactory.of(12.9439, 45.7778, 179.3301);
     private final Pose shoot2FlowerControl1 = poseFactory.of(38.4106, 45.48, 0);
     private final Pose flower2Shoot = poseFactory.of(55.9119, 9.0319, 90.2389);
@@ -49,7 +54,7 @@ public class Red1stAnd3rd extends OpMode {
     }
 
     public Path intakeToShoot() {
-        return Paths.curve(shootToIntake, intakeToShootControl1, intakeToShootControl2, intakeToShoot).reverseTangent();
+        return Paths.line(shootToIntake, intakeToShoot).reverseTangent();
     }
 
     public Path shoot2Flower() {
@@ -65,32 +70,27 @@ public class Red1stAnd3rd extends OpMode {
     }
     private Command flowerDown() {
         return sequential(
-                instant(() -> {
-                    robotHardware.flower1.setPosition(0.515);
-                    robotHardware.flower2.setPosition(0.515);
-                }),
-                instant(this::startIntake)
+                instant(() -> flower.setPosition(0.5)),
+                instant(this::startIntake),
+                waitMs(2000)
         );
     }
     private Command flowerUp() {
         return sequential(
                 waitMs(50),
                 instant(this::stopShooting),
-                instant(() -> {
-                    robotHardware.flower1.setPosition(0.15);
-                    robotHardware.flower2.setPosition(0.15);
-                })
+                instant(() -> flower.setPosition(0.0))
         );
     }
 
     private Command shoot() {
         return sequential(
                 instant(() -> follower.hold(follower.pose())),
-                instant(() -> robotHardware.shooter.setVelocity(curTargetVelocity)),
+                instant(() -> shooter.setVelocity(curTargetVelocity)),
                 waitMs(1600),
                 instant(() -> {
-                    robotHardware.intake1.setPower(1);
-                    robotHardware.intake2.setPower(1);
+                    intake1.setPower(1);
+                    intake2.setPower(1);
                 }),
                 waitMs(2200),
                 instant(this::stopShooting)
@@ -100,19 +100,17 @@ public class Red1stAnd3rd extends OpMode {
     private Command hold() {
         return sequential(
                 //ToDo: Ask alliance partner how long their 2nd tip takes. Change waitMs value accordingly. 1000 is a placeholder
-                waitMs(1000)
+                instant(() -> waitMs(1000))
         );
     }
     public Command autoRoutine() {
         return sequential(
                 shoot(),
                 flowerDown().with(follow(follower, shootToIntake())),
-                waitMs(2000),
                 follow(follower, intakeToShoot()).with(flowerUp()),
                 hold(),
                 shoot(),
                 flowerDown().with(follow(follower, shoot2Flower())),
-                waitMs(2000),
                 follow(follower, flower2Shoot()).with(flowerUp()),
                 shoot(),
                 follow(follower, park())
@@ -141,16 +139,26 @@ public class Red1stAnd3rd extends OpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
+        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
+        intake1 = hardwareMap.get(DcMotor.class, "intake1");
+        intake2 = hardwareMap.get(DcMotor.class, "intake2");
 
-        robotHardware.initHardware(hardwareMap, telemetry);
+        shooter.setDirection(DcMotorSimple.Direction.FORWARD);
+        intake2.setDirection(DcMotorSimple.Direction.FORWARD);
+        intake1.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(P, 0, 0, F));
+
+        flower = hardwareMap.get(Servo.class, "flower");
     }
     public void stopShooting() {
-        robotHardware.intake1.setPower(0);
-        robotHardware.intake2.setPower(0);
-        robotHardware.shooter.setVelocity(0);
+        intake1.setPower(0);
+        intake2.setPower(0);
+        shooter.setVelocity(0);
     }
     public void startIntake() {
-        robotHardware.intake1.setPower(1);
-        robotHardware.intake2.setPower(1);
+        intake1.setPower(1);
+        intake2.setPower(1);
     }
 }

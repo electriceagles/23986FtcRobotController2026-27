@@ -8,16 +8,12 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
-// Drive motors
-
 @Configurable
 @TeleOp(name = "shooter trial", group = "TeleOp")
 public class shooterTest extends OpMode {
 
     DcMotorEx shooter;
     DcMotorEx intake1, intake2;
-
-
 
     public static double highV = -1500; // tune to minimize error for this, and then figure out optimal velocity for hives
     public double lowV = 900;
@@ -27,8 +23,6 @@ public class shooterTest extends OpMode {
     public double F = 0;
     double[] stepSize = {10.0, 1.0, 0.1, 0.01, 0.001};
     int stepIndex = 1;
-
-
 
     @Override
     public void init() {
@@ -80,7 +74,6 @@ public class shooterTest extends OpMode {
         }
 
         // new pidf values
-
         PIDFCoefficients pidf = new PIDFCoefficients(P, 0, 0, F);
         shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidf);
 
@@ -112,9 +105,5 @@ public class shooterTest extends OpMode {
         telemetry.addData("P:", "%.4f", P);
         telemetry.addData("F:", "%.4f", F);
         telemetry.addData("step size (click B):", "%.4f", stepSize[stepIndex]);
-
-
-
-
     }
 }

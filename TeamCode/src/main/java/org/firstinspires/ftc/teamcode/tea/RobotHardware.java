@@ -1,9 +1,5 @@
 package org.firstinspires.ftc.teamcode.tea;
 
-
-import static org.firstinspires.ftc.teamcode.tea.Globals.F;
-import static org.firstinspires.ftc.teamcode.tea.Globals.P;
-
 import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -14,9 +10,7 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 @Configurable
 public class RobotHardware {
@@ -34,26 +28,33 @@ public class RobotHardware {
 
     public void initHardware(HardwareMap hardwareMap, Telemetry telemetry) {
         lf = hardwareMap.get(DcMotorEx.class, "lf");
-        lr = hardwareMap.get(DcMotorEx.class, "lr");
-        rf = hardwareMap.get(DcMotorEx.class, "rf");
-        rr = hardwareMap.get(DcMotorEx.class, "rr");
-
+        lf.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         lf.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        lr = hardwareMap.get(DcMotorEx.class, "lr");
+        lr.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         lr.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        rf = hardwareMap.get(DcMotorEx.class, "rf");
+        rf.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         rf.setDirection(DcMotorSimple.Direction.FORWARD);
+
+        rr = hardwareMap.get(DcMotorEx.class, "rr");
+        rr.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         rr.setDirection(DcMotorSimple.Direction.FORWARD);
 
         intake1 = hardwareMap.get(DcMotorEx.class, "intake1");
+        intake1.setDirection(DcMotorSimple.Direction.FORWARD);
+
         intake2 = hardwareMap.get(DcMotorEx.class, "intake2");
-        intake1.setDirection(DcMotorSimple.Direction.REVERSE);
         intake2.setDirection(DcMotorSimple.Direction.FORWARD);
-        // Do not inherit an encoder mode from a previous OpMode or coast on release.
-        intake1.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        intake2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        intake1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        intake2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        intake1.setPower(0);
-        intake2.setPower(0);
+
+        // Turret: encoder reset here, so the turret MUST be pointing straight forward at INIT
+        turret = hardwareMap.get(DcMotorEx.class, "turret");
+        turret.setDirection(DcMotorEx.Direction.REVERSE);
+        turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        turret.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         flower1 = hardwareMap.get(Servo.class, "flower1");
         flower2 = hardwareMap.get(Servo.class, "flower2");
@@ -62,13 +63,6 @@ public class RobotHardware {
 
         gate = hardwareMap.get(Servo.class, "gate");
         gate.setDirection(Servo.Direction.FORWARD);
-
-        // Turret: encoder reset here, so the turret MUST be pointing straight forward at INIT
-        turret = hardwareMap.get(DcMotorEx.class, "turret");
-        turret.setDirection(DcMotorEx.Direction.REVERSE);
-        turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        turret.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
         shooter.setDirection(DcMotorSimple.Direction.FORWARD);
@@ -82,6 +76,10 @@ public class RobotHardware {
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();
+    }
+
+    public void displayTelemetry(Telemetry telemetry) {
+
     }
 
     public void driveMecanum(double forward, double strafe, double turn, double powerMultiplier) {
@@ -98,15 +96,5 @@ public class RobotHardware {
         rf.setPower(rfPower / maxPower * powerMultiplier);
         lr.setPower(lrPower / maxPower * powerMultiplier);
         rr.setPower(rrPower / maxPower * powerMultiplier);
-    }
-
-    // vertical = -gamepad1.left_stick_y
-    // horizontal = gamepad1.left_stick_x
-    // pivot = gamepad1.right_stick_x
-    public void driveTest(double vertical, double horizontal, double pivot) {
-        rf.setPower(((vertical - horizontal) - pivot) * 0.8); // 0.8 is powermultiplier
-        rr.setPower(((vertical + horizontal) - pivot) * 0.8);
-        lf.setPower((vertical + horizontal + pivot) * 0.8);
-        lr.setPower(((vertical - horizontal) + pivot) * 0.8);
     }
 }
