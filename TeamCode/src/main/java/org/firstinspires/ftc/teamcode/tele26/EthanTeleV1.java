@@ -66,7 +66,7 @@ public class EthanTeleV1 extends OpMode {
                 gamepad1.right_stick_x * 0.8, 0.9);
 
         if (!startingPoseSet) {
-            telemetry.addLine("Set startX, startY, and startHeadingDeg to test aiming.");
+            telemetry.addLine("No saved Autonomous pose. Aiming disabled.");
             telemetry.update();
             return;
         }
@@ -81,12 +81,6 @@ public class EthanTeleV1 extends OpMode {
         } else {
             robotHardware.intake1.setPower(0);
             robotHardware.intake2.setPower(0);
-        }
-
-        if (gamepad1.right_trigger > 0.1 && shot != null) {
-            robotHardware.shooter.setVelocity(shot.curTargetVelocity);
-        } else {
-            robotHardware.shooter.setVelocity(0);
         }
 
         /*if (gamepad2.circle) {
@@ -129,6 +123,12 @@ public class EthanTeleV1 extends OpMode {
         SotM.Aim aim = SotM.aimWhileMoving(
                 pose, velocity.x(), velocity.y(), targetX, targetY, table);
         ShotTable.Shot shot = aim == null ? null : table.lookup(aim.rangeInches);
+
+        if (gamepad1.right_trigger > 0.1 && shot != null) {
+            robotHardware.shooter.setVelocity(shot.curTargetVelocity);
+        } else {
+            robotHardware.shooter.setVelocity(0);
+        }
 
         telemetry.addData("Alliance", alliance);
         telemetry.addData("Opening", useHighYGoal ? "High-Y" : "Low-Y");

@@ -24,7 +24,6 @@ public final class ShotTable {
         ShotTable table = new ShotTable();
         // Add the red opening's measured rows for shots from low Y.
         // Distance in inches, curTargetV in ticks/sec, hood position, flight seconds
-        table.add(0, 0, 0, 0);
         return table;
     }
 
@@ -32,7 +31,6 @@ public final class ShotTable {
         ShotTable table = new ShotTable();
         // Add the red opening's measured rows for shots from high Y.
         // Distance in inches, curTargetV in ticks/sec, hood position, flight seconds
-        table.add(0, 0, 0, 0);
         return table;
     }
 
@@ -40,7 +38,6 @@ public final class ShotTable {
         ShotTable table = new ShotTable();
         // Add the blue opening's measured rows for shots from low Y.
         // Distance in inches, curTargetV in ticks/sec, hood position, flight seconds
-        table.add(0, 0, 0, 0);
         return table;
     }
 
@@ -48,7 +45,6 @@ public final class ShotTable {
         ShotTable table = new ShotTable();
         // Add the blue opening's measured rows for shots from high Y.
         // Distance in inches, curTargetV in ticks/sec, hood position, flight seconds
-        table.add(0, 0, 0, 0);
         return table;
     }
     public void add(double rangeInches, double flywheelTicksPerSec,
