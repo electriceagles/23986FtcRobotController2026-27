@@ -22,11 +22,6 @@ public class EthanTeleV1 extends OpMode {
     private final ShotTable blueLowYShots = ShotTable.blueLowY();
     private final ShotTable blueHighYShots = ShotTable.blueHighY();
 
-    // Enter the robot's Pedro pose for your test starting spot.
-    private final double startX = Double.NaN;
-    private final double startY = Double.NaN;
-    private final double startHeadingDeg = Double.NaN;
-
     private PinpointLocalizer localizer;
     private Alliance alliance = Alliance.BLUE;
     private boolean startingPoseSet;
@@ -57,13 +52,6 @@ public class EthanTeleV1 extends OpMode {
         Pose startingPose = Globals.autonEndPose;
         Globals.autonEndPose = null; // Use the saved pose once.
 
-        if (startingPose == null
-                && Double.isFinite(startX)
-                && Double.isFinite(startY)
-                && Double.isFinite(startHeadingDeg)) {
-            startingPose = new Pose(startX, startY, Math.toRadians(startHeadingDeg));
-        }
-
         startingPoseSet = startingPose != null;
         if (startingPoseSet) {
             localizer.setPose(startingPose);
@@ -81,6 +69,38 @@ public class EthanTeleV1 extends OpMode {
             telemetry.addLine("Set startX, startY, and startHeadingDeg to test aiming.");
             telemetry.update();
             return;
+        }
+
+        // Hold bumper to outtake; hold trigger to intake. Release both to stop.
+        if (gamepad1.left_bumper) {
+            robotHardware.intake1.setPower(1);
+            robotHardware.intake2.setPower(1);
+        } else if (gamepad1.left_trigger > 0.1) {
+            robotHardware.intake1.setPower(-1);
+            robotHardware.intake2.setPower(-1);
+        } else {
+            robotHardware.intake1.setPower(0);
+            robotHardware.intake2.setPower(0);
+        }
+
+        if (gamepad1.right_trigger > 0.1 && shot != null) {
+            robotHardware.shooter.setVelocity(shot.curTargetVelocity);
+        } else {
+            robotHardware.shooter.setVelocity(0);
+        }
+
+        /*if (gamepad2.circle) {
+            robotHardware.flower1.setPosition(open); // Open
+            robotHardware.flower2.setPosition(open);
+        } else {
+            robotHardware.flower1.setPosition(close); // Close
+            robotHardware.flower2.setPosition(close);
+        }
+*/
+        if (gamepad1.square) {
+            robotHardware.gate.setPosition(0); // Open
+        } else {
+            robotHardware.gate.setPosition(0.5); // Close
         }
 
         Pose pose = localizer.pose();
@@ -133,5 +153,6 @@ public class EthanTeleV1 extends OpMode {
     public void stop() {
         robotHardware.intake1.setPower(0);
         robotHardware.intake2.setPower(0);
+        robotHardware.shooter.setVelocity(0);
     }
 }
