@@ -12,7 +12,6 @@ public class Globals {
     public static double turMaxPow = 0.8;
     public static double deadbandDeg = 0.5;
 
-    // Example values only. Replace all four with your measured Pedro coordinates.
     public static double redLowYGoalX = 58;
     public static double redLowYGoalY = 58;
     public static double redHighYGoalX = 58;
